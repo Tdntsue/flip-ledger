@@ -255,6 +255,7 @@ html,body,*{touch-action:manipulation}
   <span id="pg">封面</span>
   <button id="next" aria-label="下一頁">下一頁 ›</button>
   <button id="today" class="today">翻到今天</button>
+  <button id="towrap">本月小結</button>
   <button id="openset" class="set">設定</button>
  </div>
  <p class="hint">拖曳頁角、點頁面邊緣或按左右鍵都能翻頁。資料只存在這個瀏覽器，記得定期在設定裡匯出備份。</p>
@@ -307,10 +308,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797528288';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797528421';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797528288"></script>
+<script src="pageflip.js?v=1797528421"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -473,6 +474,7 @@ const shiftMonth=n=>{const y=+MONTH.slice(0,4),m=+MONTH.slice(5,7)-1+n,d=new Dat
 $('pm').onclick=()=>shiftMonth(-1);$('nm').onclick=()=>shiftMonth(1);
 $('prev').onclick=()=>pf&&pf.flipPrev();
 $('next').onclick=()=>pf&&pf.flipNext();
+document.getElementById('towrap').onclick=()=>pf&&pf.flip(2+dayCount);
 $('today').onclick=()=>{if(MONTH!==THIS_M){MONTH=THIS_M;$('dt').value=TODAY_S;render(todayIdx);render(todayIdx)}else pf&&pf.flip(todayIdx)};
 wrap.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&pf){e.stopPropagation();pf.flip(+b.dataset.go)}},true);
 addEventListener('keydown',e=>{if(e.target.closest('input,dialog'))return;if(e.key==='ArrowRight')pf&&pf.flipNext();if(e.key==='ArrowLeft')pf&&pf.flipPrev()});
