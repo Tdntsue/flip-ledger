@@ -2,14 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>翻書記帳本</title>
 <meta name="description" content="像手帳一樣可以翻頁的記帳本。一天一頁，可以自訂封面、匯入匯出 CSV，資料只存在你自己的瀏覽器。">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="記帳本">
 <meta name="theme-color" content="#232325">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e4826a'/%3E%3Cpath d='M26 78c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z' fill='%23fff'/%3E%3C/svg%3E">
@@ -20,10 +20,11 @@
 html,body{height:100%}
 body{margin:0;font-family:"ChenYuLuoYan",cursive;color:#eee;overflow-x:clip;
  background:radial-gradient(ellipse at 50% 60%,#4a4536 0,#252527 55%,#161617 100%) fixed}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 16px 20px}
+html{overflow-x:hidden;background:#161617}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe2}
 #loading{color:#bbb;font-size:15px}
-#wrap{width:100%;max-width:min(1000px,calc((100vh - 150px) / 1.414 * 2))}
+#wrap{overflow:hidden;overflow:clip;overflow-clip-margin:24px;width:100%;max-width:min(1000px,calc((100vh - 150px) / 1.414 * 2));max-width:min(1000px,calc((100svh - 150px) / 1.414 * 2))}
 #book{margin:0 auto}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .bar button{font:inherit;font-size:18px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #5b5a55;background:#2d2d2f;color:#f3efe2;cursor:pointer}
@@ -239,10 +240,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797526592';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797526893';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797526592"></script>
+<script src="pageflip.js?v=1797526893"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
