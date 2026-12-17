@@ -214,6 +214,10 @@ dialog h2{color:var(--coral)}
 .br:nth-child(even) .t i{background:var(--green)}
 .kp .hi b{color:var(--coral)}
 
+.seg button[data-t="支出"].on{background:var(--coral);color:var(--cream)}
+.seg button[data-t="收入"].on{background:var(--green);color:var(--cream)}
+#panel:has(.seg button[data-t="收入"].on) .save{background:var(--green);box-shadow:0 6px 16px rgba(47,74,66,.3)}
+#panel:has(.seg button[data-t="收入"].on) .chips button.on{background:var(--green);border-color:var(--green)}
 /* 聖誕插圖 */
 .xl{position:absolute;right:.2em;bottom:.5em;display:flex;gap:.55em;align-items:flex-end;opacity:.75;pointer-events:none}
 .xl i{display:block;width:1.15em;height:1.15em}.xl i:nth-child(2){width:.85em;height:.85em;margin-bottom:.9em}
@@ -297,10 +301,10 @@ dialog h2{color:var(--coral)}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797527427';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797527447';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797527427"></script>
+<script src="pageflip.js?v=1797527447"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
