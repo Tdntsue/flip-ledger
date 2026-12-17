@@ -109,6 +109,8 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .seg button.on{background:var(--ink);color:var(--paper)}
 .amt{display:flex;align-items:center;gap:8px}
 .amt span{color:var(--soft)}
+#dt{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-width:0;line-height:34px}
+#dt::-webkit-date-and-time-value{text-align:left;margin:0}
 #amt{font-size:26px!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:17px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);cursor:pointer}
@@ -209,10 +211,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797525548';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797525697';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797525548"></script>
+<script src="pageflip.js?v=1797525697"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
