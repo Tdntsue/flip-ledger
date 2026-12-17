@@ -136,7 +136,7 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .mon{display:flex;align-items:center;gap:6px}
 .mon button,.bar button.set{font:inherit;font-size:18px;min-width:44px;min-height:44px;border-radius:22px;border:1px solid #5b5a55;background:#2d2d2f;color:#f3efe2;cursor:pointer}
 #mon{font-size:20px;color:#f3efe2;min-width:7.5em;text-align:center}
-dialog{border:0;border-radius:12px;padding:22px;background:var(--paper);color:var(--ink);width:min(420px,92vw);font-family:inherit;font-size:17px}
+dialog{max-height:90vh;overflow:auto;border:0;border-radius:12px;padding:22px;background:var(--paper);color:var(--ink);width:min(420px,92vw);font-family:inherit;font-size:17px}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{margin:0 0 6px;font-weight:400;font-size:26px;border-bottom:1px solid var(--ink);padding-bottom:6px}
 dialog h3{margin:16px 0 6px;font-weight:400;font-size:18px;color:var(--soft)}
@@ -149,6 +149,18 @@ dialog input[type=text]{font:inherit;font-size:18px;width:100%;min-height:44px;p
 .fb:focus-within,.fb:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 dialog .tg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
 dialog .tg input{width:22px;height:22px;accent-color:#e4826a}
+.chips button.add{min-width:44px;border-style:dashed;color:var(--soft)}
+.addcat{display:flex;gap:6px;margin-top:8px}
+.addcat[hidden]{display:none}
+.addcat input{flex:1}
+.addcat button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ink);color:var(--paper);cursor:pointer}
+.addcat button.ghost{background:none;color:var(--soft);border:1px solid var(--rule)}
+.cm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.cmt{color:var(--soft);font-size:14px;min-width:2.6em}
+.cc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--rule);border-radius:18px;padding-left:12px;background:#fff;font-size:16px}
+.cc button{font:inherit;font-size:18px;min-width:36px;min-height:36px;border:0;background:none;color:var(--soft);cursor:pointer;border-radius:18px}
+.cc button:hover{color:#c0392b}
+.lnk{font:inherit;font-size:14px;border:0;background:none;color:var(--coral);text-decoration:underline;cursor:pointer;padding:4px 0}
 #smsg{min-height:1.4em;color:var(--coral);margin:12px 0 0}
 code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -179,6 +191,7 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
    <div class="amt"><span>NT$</span><input id="amt" type="number" inputmode="numeric" min="1" step="1" required placeholder="0"></div>
    <div class="lbl">分類</div>
    <div id="cats" class="chips"></div>
+   <div id="addcat" class="addcat" hidden><input id="newcat" type="text" maxlength="8" placeholder="新分類名稱" aria-label="新分類名稱"><button type="button" id="addok">加入</button><button type="button" id="addno" class="ghost">取消</button></div>
    <label for="dt">日期</label>
    <input id="dt" type="date" required>
    <label for="note">備註</label>
@@ -202,6 +215,9 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
  <label class="tg"><input id="clabel" type="checkbox"> 在封面顯示標題框</label>
  <h3><label for="ctitle">封面標題</label></h3>
  <input id="ctitle" type="text" maxlength="12">
+ <h3>分類管理</h3>
+ <div id="catmgr"></div>
+ <p class="n">點 × 刪除分類，已記的帳不會被刪。新增分類請在記帳面板按「＋ 新增」。 <button id="catreset" type="button" class="lnk">恢復預設分類</button></p>
  <h3>匯入／匯出</h3>
  <div class="row">
   <label class="fb pri">匯入 CSV<input id="csv" type="file" accept=".csv,text/csv"></label>
@@ -213,16 +229,16 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797525880';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797525939';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797525880"></script>
+<script src="pageflip.js?v=1797525939"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const NOW=new Date(),TODAY_S=ymd(NOW),THIS_M=TODAY_S.slice(0,7);
-const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title',l:'flipledger.label'};
+const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title',l:'flipledger.label',k:'flipledger.cats'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
  del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -233,7 +249,9 @@ const save=()=>ls.set(K.e,entries);
 
 const WK=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],WZ=['週日','週一','週二','週三','週四','週五','週六'];
 const ST={早餐:'cup',飲料:'cup',午餐:'bowl',晚餐:'bowl',宵夜:'bowl',交通:'bus',日用品:'bag'};
-const CATS={支出:['早餐','午餐','晚餐','宵夜','飲料','交通','日用品','平衡','其他'],收入:['薪水','打工','平衡','其他']};
+const DEF_CATS={支出:['早餐','午餐','晚餐','休閒','日用品'],收入:['薪水','其他']};
+let CATS=(()=>{const v=ls.get(K.k,null);return v&&Array.isArray(v.支出)&&Array.isArray(v.收入)?v:JSON.parse(JSON.stringify(DEF_CATS))})();
+const saveCats=()=>ls.set(K.k,CATS);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ink='#262626';
 const box=`<rect x="4" y="4" width="92" height="72" rx="14" fill="#fff"/>`,g=`<g fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">`;
@@ -359,11 +377,23 @@ addEventListener('keydown',e=>{if(e.target.closest('input,dialog'))return;if(e.k
 
 /* ---- 記帳面板 ---- */
 let type='支出',cat='早餐';
-const drawCats=()=>{if(!CATS[type].includes(cat))cat=CATS[type][0];
- $('cats').innerHTML=CATS[type].map(c=>`<button type="button" class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')};
+const drawCats=()=>{if(!CATS[type].includes(cat))cat=CATS[type][0]||'';
+ $('cats').innerHTML=CATS[type].map(c=>`<button type="button" class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')+`<button type="button" class="add" data-add >＋ 新增</button>`;
+ drawCatMgr()};
+function drawCatMgr(){const el=$('catmgr');if(!el)return;
+ el.innerHTML=['支出','收入'].map(t=>`<div class="cm"><span class="cmt">${t}</span>${CATS[t].map((c,i)=>`<span class="cc">${esc(c)}<button type="button" data-rm="${t}|${i}" aria-label="刪除分類 ${esc(c)}">×</button></span>`).join('')}</div>`).join('')}
+const addCat=()=>{const v=$('newcat').value.trim().slice(0,8);if(!v){$('newcat').focus();return}
+ if(!CATS[type].includes(v)){CATS[type].push(v);saveCats()}cat=v;$('newcat').value='';$('addcat').hidden=true;drawCats()};
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;type=b.dataset.t;
  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));drawCats()};
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawCats()};
+$('cats').onclick=e=>{if(e.target.closest('[data-add]')){$('addcat').hidden=false;$('newcat').focus();return}
+ const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawCats()};
+$('addok').onclick=addCat;$('addno').onclick=()=>{$('newcat').value='';$('addcat').hidden=true};
+$('newcat').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCat()}});
+$('catmgr').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[t,i]=b.dataset.rm.split('|');
+ if(CATS[t].length<=1){smsg('每種至少要留一個分類');return}
+ const c=CATS[t].splice(+i,1)[0];saveCats();drawCats();smsg(`已刪除分類「${c}」，原本的紀錄不受影響`)};
+$('catreset').onclick=()=>{CATS=JSON.parse(JSON.stringify(DEF_CATS));saveCats();drawCats();smsg('分類已恢復預設')};
 $('dt').value=TODAY_S;
 const dayIdx=date=>2+ +date.slice(8);
 function drawList(){
