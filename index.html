@@ -207,7 +207,12 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
  <p id="smsg" role="status"></p>
  <div class="row" style="justify-content:flex-end;margin-top:8px"><button id="closeset" class="fb" type="button">完成</button></div>
 </dialog>
-<script src="pageflip.js"></script>
+<script>
+/* 自動更新：版本不同就換成新版 */
+(function(){var V='1797525377';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+ if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
+</script>
+<script src="pageflip.js?v=1797525377"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
