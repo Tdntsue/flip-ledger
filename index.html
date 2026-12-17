@@ -59,6 +59,8 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .zh{font-size:.85em;color:var(--soft)}
 .tags{margin-top:.8em;display:flex;flex-direction:column;gap:.15em;font-size:.95em}
 .tags span{background:linear-gradient(transparent 40%,var(--hl) 40%,var(--hl) 90%,transparent 90%);padding:0 .15em}
+.qt{margin-top:auto;width:100%;font-size:.86em;line-height:1.5;text-align:center;padding:.55em .45em .65em;background:#fff;border-radius:.6em;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.qt::before{content:"今日一句";display:block;font-size:.78em;color:var(--coral);letter-spacing:.1em;margin-bottom:.25em;border-bottom:1px dashed var(--hl);padding-bottom:.2em}
 .stk{margin-top:auto;width:78%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
 .rc{border-left:1px solid var(--rule);padding:1em 0 .6em .9em;display:flex;flex-direction:column}
 .rc h3{margin:0 0 .4em;font-weight:400;font-size:1.05em;color:var(--soft)}
@@ -211,10 +213,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797525697';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797525880';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797525697"></script>
+<script src="pageflip.js?v=1797525880"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -243,6 +245,8 @@ const S={
  cat:`<svg viewBox="0 0 100 80">${box}${g}<path d="M26 64c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z"/><path d="M18 46h10M18 54h10M72 46h10M72 54h10"/></g><circle cx="40" cy="44" r="3" fill="${ink}"/><circle cx="60" cy="44" r="3" fill="${ink}"/><path d="M47 52h6l-3 3z" fill="${ink}"/></svg>`
 };
 const lineCat=S.cat.replace('<rect','<rect opacity="0"').replaceAll(ink,'#d9d5c9');
+const QUOTES=["每一塊錢，都是給未來自己的禮物", "慢慢存，也是在前進", "今天的克制，是明天的自由", "記下來，就是在照顧自己", "小錢不小，積少成多", "先存再花，日子不慌", "想要和需要，分清楚就好", "對自己好，也包括好好存錢", "一步一步，帳會越來越漂亮", "花得開心，記得安心", "存下的不只是錢，是選擇", "今天又多懂自己一點", "不完美也沒關係，有記就好", "好習慣是慢慢養出來的", "錢花在喜歡的地方最值得", "把日子過好，帳也會好", "願意記帳的你很厲害", "少一杯飲料，多一份底氣", "理財，從看見開始", "今天辛苦了，記一筆就休息", "有計畫的花錢，是一種自由", "別跟別人比，跟昨天的自己比", "存錢像種樹，時間會給答案", "每一筆紀錄都算數", "量入為出，心裡踏實", "給未來的自己留一點溫柔", "小小的堅持，大大的改變", "先照顧好自己，再照顧好錢包", "開心地花，用心地存", "慢一點沒關係，方向對就好", "今天的你，也在變得更好"];
+const quoteFor=(y,m,d)=>QUOTES[(Math.round((new Date(y,m-1,d)-new Date(y,0,0))/864e5)-1)%QUOTES.length];
 const clip=`<svg class="clip" viewBox="0 0 30 90"><path d="M8 80V14a7 7 0 0 1 14 0v58a10 10 0 0 1-20 0V22" fill="none" stroke="#e4826a" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 
 /* 預設封面：原創貓咪插畫 */
@@ -287,7 +291,7 @@ function build(){
    <div class="grid">
     <div class="lc"><div class="wk">${d.w}</div><div class="dn">${d.d}</div><div class="zh">${M}月 ${d.zh}</div>
      <div class="tags">${d.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-     <div class="stk">${S[d.s]}</div></div>
+     <div class="qt">${quoteFor(Y,M,d.d)}</div></div>
     <div class="rc"><h3>${Y} / ${M} / ${d.d}${d.d===TODAY?'　今天':''}</h3>${body}</div>
    </div>
    <div class="band"><span>今日支出</span><b>NT$ ${money(spent(d))}${inc?`<small style="font-size:.6em;color:#3f8a5f">　收入 +${money(inc)}</small>`:''}</b></div>
