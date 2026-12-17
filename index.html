@@ -260,7 +260,11 @@ html,body,*{touch-action:manipulation}
  .bar button{min-height:40px;font-size:16px;padding:0 14px}
  #pg{min-width:70px;font-size:15px}
  #wrap{max-width:min(100%,calc((100svh - 230px - env(safe-area-inset-top)) / 1.414))}
- #panel{min-height:calc(100svh - 12px - env(safe-area-inset-bottom));margin:6px 0 0}
+ main{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ #panel{min-height:calc(100svh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:6px 0 0;padding:16px 18px 12px}
+ #panel h2{font-size:24px;margin-bottom:10px}
+ #msg{margin-top:4px}
+ #panel h3#lh{margin-top:6px;padding-top:8px}
 }
 </style>
 </head>
@@ -330,10 +334,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529149';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529360';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529149"></script>
+<script src="pageflip.js?v=1797529360"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
