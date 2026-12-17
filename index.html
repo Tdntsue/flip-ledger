@@ -219,6 +219,8 @@ dialog h2{color:var(--coral)}
 #panel:has(.seg button[data-t="收入"].on) .save{background:var(--green);box-shadow:0 6px 16px rgba(47,74,66,.3)}
 #panel:has(.seg button[data-t="收入"].on) .chips button.on{background:var(--green);border-color:var(--green)}
 /* 聖誕插圖 */
+.end .own{border-bottom:1px solid currentColor;padding:0 .3em}
+
 .xl{position:absolute;right:.2em;bottom:.5em;display:flex;gap:.55em;align-items:flex-end;opacity:.75;pointer-events:none}
 .xl i{display:block;width:1.15em;height:1.15em}.xl i:nth-child(2){width:.85em;height:.85em;margin-bottom:.9em}
 .xl svg{display:block;width:100%;height:100%}
@@ -287,6 +289,8 @@ dialog h2{color:var(--coral)}
  <label class="tg"><input id="clabel" type="checkbox"> 在封面顯示標題框</label>
  <h3><label for="ctitle">封面標題</label></h3>
  <input id="ctitle" type="text" maxlength="12">
+ <h3><label for="cowner">這本屬於（扉頁名字）</label></h3>
+ <input id="cowner" type="text" maxlength="12" placeholder="例如：小明">
  <h3>分類管理</h3>
  <div id="catmgr"></div>
  <p class="n">點 × 刪除分類，已記的帳不會被刪。新增分類請在記帳面板按「＋ 新增」。 <button id="catreset" type="button" class="lnk">恢復預設分類</button></p>
@@ -301,21 +305,21 @@ dialog h2{color:var(--coral)}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797527908';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797527956';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797527908"></script>
+<script src="pageflip.js?v=1797527956"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const NOW=new Date(),TODAY_S=ymd(NOW),THIS_M=TODAY_S.slice(0,7);
-const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title',l:'flipledger.label',k:'flipledger.cats'};
+const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title',l:'flipledger.label',o:'flipledger.owner',k:'flipledger.cats'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
  del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let entries=ls.get(K.e,[]);if(!Array.isArray(entries))entries=[];
-let coverImg=ls.get(K.c,null),coverTitle=ls.get(K.t,'記帳本'),showLabel=ls.get(K.l,true)!==false;
+let coverImg=ls.get(K.c,null),coverTitle=ls.get(K.t,'記帳本'),showLabel=ls.get(K.l,true)!==false,owner=ls.get(K.o,'');
 let MONTH=THIS_M;
 const save=()=>ls.set(K.e,entries);
 
@@ -431,7 +435,7 @@ function build(){
   ${big?`<p class="tip">最大一筆：${M}/${+big.date.slice(8)} ${esc(big.note||big.category)}　${money(big.amount)} 元</p>`:''}
   <div class="pno">${last+1}</div></div></div>`;
  const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面">${showLabel?`<div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div>`:''}</div>`;
- const endpaper=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div>這本屬於：＿＿＿＿</div><div style="font-size:.8em;color:#8d897f">${Y} · ${M} 月</div></div></div>`;
+ const endpaper=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div>這本屬於：${owner?`<span class="own">${esc(owner)}</span>`:'＿＿＿＿'}</div><div style="font-size:.8em;color:#8d897f">${Y} · ${M} 月</div></div></div>`;
  const back=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div style="font-size:.85em">好好記帳，好好生活</div></div></div>`;
  labels=['封面','扉頁',...days.map(d=>`${M}/${d.d} ${d.zh}`),'本月小結',`${M} 月總覽`,'封底'];
  todayIdx=TODAY?1+TODAY:2;dayCount=last;
@@ -516,8 +520,9 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
 
 /* ---- 設定：封面、匯入／匯出 CSV ---- */
 const dlg=$('set'),smsg=t=>{$('smsg').textContent=t};
-$('openset').onclick=()=>{$('ctitle').value=coverTitle;$('clabel').checked=showLabel;smsg('');dlg.showModal()};
+$('openset').onclick=()=>{$('ctitle').value=coverTitle;$('cowner').value=owner;$('clabel').checked=showLabel;smsg('');dlg.showModal()};
 $('closeset').onclick=()=>dlg.close();
+$('cowner').addEventListener('change',()=>{owner=$('cowner').value.trim();ls.set(K.o,owner);render(1,true);smsg('扉頁名字已更新')});
 $('ctitle').addEventListener('change',()=>{coverTitle=$('ctitle').value.trim()||'記帳本';ls.set(K.t,coverTitle);render(0,true);smsg('封面標題已更新')});
 $('cfile').addEventListener('change',async()=>{const f=$('cfile').files[0];if(!f)return;
  try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
