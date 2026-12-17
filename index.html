@@ -235,10 +235,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797526253';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797526462';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797526253"></script>
+<script src="pageflip.js?v=1797526462"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -330,8 +330,8 @@ function build(){
  const recDays=days.filter(d=>d.items).length,span=TODAY||last;
  const summary=`<div class="page sum"><div class="in">
   <h2>${M} 月總覽</h2><div class="sub">${M}/1 – ${M}/${last}　共 ${E.length} 筆</div>
-  <div class="brs">${days.map((d,i)=>`<button class="br${d.items?'':' nope'}" data-go="${i+3}"><span>${d.d}日</span><span class="t"><i style="width:${spent(d)/maxD*100}%"></i></span><span class="v">${d.items?money(spent(d)):'—'}</span></button>`).join('')}</div>
-  <p class="tip">${E.length?'點任一天就會翻到那一頁':'這個月還沒有紀錄，用右邊的面板記一筆，或在「設定」匯入 CSV'}</p><div class="pno">1</div></div></div>`;
+  <div class="brs">${days.map((d,i)=>`<button class="br${d.items?'':' nope'}" data-go="${i+2}"><span>${d.d}日</span><span class="t"><i style="width:${spent(d)/maxD*100}%"></i></span><span class="v">${d.items?money(spent(d)):'—'}</span></button>`).join('')}</div>
+  <p class="tip">${E.length?'點任一天就會翻到那一頁':'這個月還沒有紀錄，用右邊的面板記一筆，或在「設定」匯入 CSV'}</p><div class="pno">${last+2}</div></div></div>`;
  const wrapup=`<div class="page wrapup"><div class="in">
   <h2>本月小結</h2><div class="sub">到 ${M}/${span} 為止</div>
   <div class="kp"><div><small>已花</small><b>${money(total)}</b></div><div class="hi"><small>平均每天</small><b>${money(Math.round(total/span))}</b></div>
@@ -339,14 +339,14 @@ function build(){
   ${cats.length?`<h3 class="ch">花最多的類別</h3>
   <div class="brs">${cats.map(([c,v])=>`<div class="br"><span>${esc(c)}</span><span class="t"><i style="width:${v/cats[0][1]*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="tip">最大一筆：${M}/${+big.date.slice(8)} ${esc(big.note||big.category)}　${money(big.amount)} 元</p>`:''}
-  <div class="pno">${last+2}</div></div></div>`;
+  <div class="pno">${last+1}</div></div></div>`;
  const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面">${showLabel?`<div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div>`:''}</div>`;
  const endpaper=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div>這本屬於：＿＿＿＿</div><div style="font-size:.8em;color:#8d897f">${Y} · ${M} 月</div></div></div>`;
  const back=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div style="font-size:.85em">好好記帳，好好生活</div></div></div>`;
- labels=['封面','扉頁',`${M} 月總覽`,...days.map(d=>`${M}/${d.d} ${d.zh}`),'本月小結','封底'];
- todayIdx=TODAY?2+TODAY:3;dayCount=last;
+ labels=['封面','扉頁',...days.map(d=>`${M}/${d.d} ${d.zh}`),'本月小結',`${M} 月總覽`,'封底'];
+ todayIdx=TODAY?1+TODAY:2;dayCount=last;
  $('mon').textContent=`${Y} 年 ${M} 月`;
- return [cover,endpaper,summary,...days.map((d,i)=>dayPage(d,i+2)),wrapup,back];
+ return [cover,endpaper,...days.map((d,i)=>dayPage(d,i+1)),wrapup,summary,back];
 }
 
 let sig='';
@@ -366,10 +366,10 @@ function render(go,force){
 }
 const upd=i=>{pg.textContent=labels[i]??''};
 function syncDate(i){
- const isDay=k=>k>=3&&k<=2+dayCount;
+ const isDay=k=>k>=2&&k<=1+dayCount;
  const k=isDay(i)?i:(pf&&pf.getOrientation()==='landscape'&&isDay(i+1)?i+1:-1);
  if(k<0)return;
- const v=`${MONTH}-${pad(k-2)}`;
+ const v=`${MONTH}-${pad(k-1)}`;
  if($('dt').value!==v){$('dt').value=v;drawList()}
 }
 const shiftMonth=n=>{const y=+MONTH.slice(0,4),m=+MONTH.slice(5,7)-1+n,d=new Date(y,m,1);MONTH=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
@@ -401,7 +401,7 @@ $('catmgr').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const
  const c=CATS[t].splice(+i,1)[0];saveCats();drawCats();smsg(`已刪除分類「${c}」，原本的紀錄不受影響`)};
 $('catreset').onclick=()=>{CATS=JSON.parse(JSON.stringify(DEF_CATS));saveCats();drawCats();smsg('分類已恢復預設')};
 $('dt').value=TODAY_S;
-const dayIdx=date=>2+ +date.slice(8);
+const dayIdx=date=>1+ +date.slice(8);
 function drawList(){
  const d=$('dt').value,L=entries.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  $('lh').textContent=(d===TODAY_S?'今天':`${+d.slice(5,7)}/${+d.slice(8)}`)+' 的紀錄';
