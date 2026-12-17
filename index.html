@@ -223,7 +223,7 @@ html,body,*{touch-action:manipulation}
 /* 聖誕插圖 */
 .lc .xd{width:76%}.lc .xd img{display:block;width:100%;height:auto;max-height:9em;object-fit:contain}
 .xs2,.xl2{position:absolute;pointer-events:none}.xs2 img,.xl2 img,.band .hl img{display:block;width:100%;height:auto}
-.xs2{top:.3em;right:.1em;width:1.7em;transform:rotate(8deg)}.today .xs2{right:2.4em}
+.xs2{top:.3em;right:.1em;width:1.7em;transform:rotate(8deg)}.today .xs2{right:3.4em}
 .xl2{bottom:.5em;right:.3em;width:1.8em}
 .end img.lt{width:30%;margin-bottom:.6em}.end img.sl{width:70%;margin-bottom:.6em}
 
@@ -334,10 +334,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529600';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529726';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529600"></script>
+<script src="pageflip.js?v=1797529726"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
