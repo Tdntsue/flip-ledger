@@ -69,6 +69,7 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .rows i{flex:1}
 .rows .a{font-size:1.05em;flex:none;padding-bottom:.1em}
 .rows .in-c .a{color:#3f8a5f}
+.rows .tg{background:linear-gradient(transparent 40%,var(--hl) 40%,var(--hl) 90%,transparent 90%);padding:0 .2em;margin-right:.4em;font-size:.85em;white-space:nowrap;display:inline-block}
 .rows .c{font-size:.7em;color:var(--soft);margin-left:.4em;display:inline-block;white-space:nowrap}
 .rows li>span:first-child{line-height:1.5;padding:.35em 0;overflow-wrap:anywhere}
 .empty{color:#b3ada2;font-size:.95em;line-height:2;border-bottom:1px dashed var(--rule)}
@@ -229,10 +230,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797525939';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797526128';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797525939"></script>
+<script src="pageflip.js?v=1797526128"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -297,18 +298,17 @@ function build(){
  const last=MONTH<THIS_M?dim(Y,M):Math.max(TODAY,lastE,1);
  const days=Array.from({length:last},(_,i)=>{
   const d=i+1,dt=new Date(Y,M-1,d),r=E.filter(e=>+e.date.slice(8)===d);
-  const items=r.length?r.map(e=>[e.note||e.category,e.type==='收入'?-e.amount:e.amount,e.note&&e.note!==e.category?e.category:'',e.time||'']):null;
+  const items=r.length?r.map(e=>[e.note&&e.note!==e.category?e.note:'',e.type==='收入'?-e.amount:e.amount,e.category,e.time||'']):null;
   const out=r.filter(e=>e.type!=='收入').sort((a,b)=>b.amount-a.amount);
   return {d,w:WK[dt.getDay()],zh:WZ[dt.getDay()],items,tags:[...new Set(r.map(e=>e.category))].slice(0,4),s:out[0]&&ST[out[0].category]||'cat'};
  });
  const dayPage=(d,no)=>{
-  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0?'in-c':''}"><span>${esc(n)}<span class="c">${c?esc(c)+' ':''}${esc(t)}</span></span><i></i><span class="a">${a<0?'+'+money(-a):money(a)}</span></li>`).join(''):'';
+  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0?'in-c':''}"><span><span class="tg">${esc(c)}</span>${esc(n)}<span class="c">${esc(t)}</span></span><i></i><span class="a">${a<0?'+'+money(-a):money(a)}</span></li>`).join(''):'';
   const body=d.items?`<ul class="rows">${rows}</ul><div class="blank"></div>`:`<div class="empty">這天沒有紀錄</div><div class="blank"></div>`;
   const inc=income(d);
   return `<div class="page day${d.d===TODAY?' today':''}"><div class="in">${d.d===TODAY?clip:''}
    <div class="grid">
     <div class="lc"><div class="wk">${d.w}</div><div class="dn">${d.d}</div><div class="zh">${M}月 ${d.zh}</div>
-     <div class="tags">${d.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
      <div class="qt">${quoteFor(Y,M,d.d)}</div></div>
     <div class="rc"><h3>${Y} / ${M} / ${d.d}${d.d===TODAY?'　今天':''}</h3>${body}</div>
    </div>
