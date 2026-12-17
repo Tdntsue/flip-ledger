@@ -70,6 +70,10 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .rows .a{font-size:1.05em;flex:none;padding-bottom:.1em}
 .rows .in-c .a{color:#3f8a5f}
 .rows .tg{background:linear-gradient(transparent 40%,var(--hl) 40%,var(--hl) 90%,transparent 90%);padding:0 .2em;margin-right:.4em;font-size:.85em;white-space:nowrap;display:inline-block}
+.rows .nm{display:flex;align-items:baseline}
+.rows .tg{flex:none}
+.rows .tx{flex:1;min-width:0}
+.rows .w{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .rows .c{font-size:.7em;color:var(--soft);margin-left:.4em;display:inline-block;white-space:nowrap}
 .rows li>span:first-child{line-height:1.5;padding:.35em 0;overflow-wrap:anywhere}
 .empty{color:#b3ada2;font-size:.95em;line-height:2;border-bottom:1px dashed var(--rule)}
@@ -112,8 +116,9 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .seg button.on{background:var(--ink);color:var(--paper)}
 .amt{display:flex;align-items:center;gap:8px}
 .amt span{color:var(--soft)}
-#dt{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-width:0;line-height:34px}
-#dt::-webkit-date-and-time-value{text-align:left;margin:0}
+#dt{-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;min-width:0;height:46px;padding:0 10px;line-height:44px}
+#dt::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;line-height:44px;height:44px;display:flex;align-items:center}
+#dt::-webkit-datetime-edit{padding:0;line-height:44px}
 #amt{font-size:26px!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:17px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);cursor:pointer}
@@ -230,10 +235,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797526128';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797526253';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797526128"></script>
+<script src="pageflip.js?v=1797526253"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -266,6 +271,7 @@ const S={
 const lineCat=S.cat.replace('<rect','<rect opacity="0"').replaceAll(ink,'#d9d5c9');
 const QUOTES=["每一塊錢，都是給未來自己的禮物", "慢慢存，也是在前進", "今天的克制，是明天的自由", "記下來，就是在照顧自己", "小錢不小，積少成多", "先存再花，日子不慌", "想要和需要，分清楚就好", "對自己好，也包括好好存錢", "一步一步，帳會越來越漂亮", "花得開心，記得安心", "存下的不只是錢，是選擇", "今天又多懂自己一點", "不完美也沒關係，有記就好", "好習慣是慢慢養出來的", "錢花在喜歡的地方最值得", "把日子過好，帳也會好", "願意記帳的你很厲害", "少一杯飲料，多一份底氣", "理財，從看見開始", "今天辛苦了，記一筆就休息", "有計畫的花錢，是一種自由", "別跟別人比，跟昨天的自己比", "存錢像種樹，時間會給答案", "每一筆紀錄都算數", "量入為出，心裡踏實", "給未來的自己留一點溫柔", "小小的堅持，大大的改變", "先照顧好自己，再照顧好錢包", "開心地花，用心地存", "慢一點沒關係，方向對就好", "今天的你，也在變得更好"];
 const quoteFor=(y,m,d)=>QUOTES[(Math.round((new Date(y,m-1,d)-new Date(y,0,0))/864e5)-1)%QUOTES.length];
+const segs=n=>String(n||'').split(/(?<=[＋+、，,／/ ])/).filter(Boolean).map(x=>`<span class="w">${esc(x)}</span>`).join('');
 const clip=`<svg class="clip" viewBox="0 0 30 90"><path d="M8 80V14a7 7 0 0 1 14 0v58a10 10 0 0 1-20 0V22" fill="none" stroke="#e4826a" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 
 /* 預設封面：原創貓咪插畫 */
@@ -303,7 +309,7 @@ function build(){
   return {d,w:WK[dt.getDay()],zh:WZ[dt.getDay()],items,tags:[...new Set(r.map(e=>e.category))].slice(0,4),s:out[0]&&ST[out[0].category]||'cat'};
  });
  const dayPage=(d,no)=>{
-  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0?'in-c':''}"><span><span class="tg">${esc(c)}</span>${esc(n)}<span class="c">${esc(t)}</span></span><i></i><span class="a">${a<0?'+'+money(-a):money(a)}</span></li>`).join(''):'';
+  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0?'in-c':''}"><span class="nm"><span class="tg">${esc(c)}</span><span class="tx">${segs(n)}<span class="c">${esc(t)}</span></span></span><i></i><span class="a">${a<0?'+'+money(-a):money(a)}</span></li>`).join(''):'';
   const body=d.items?`<ul class="rows">${rows}</ul><div class="blank"></div>`:`<div class="empty">這天沒有紀錄</div><div class="blank"></div>`;
   const inc=income(d);
   return `<div class="page day${d.d===TODAY?' today':''}"><div class="in">${d.d===TODAY?clip:''}
