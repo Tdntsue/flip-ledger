@@ -143,6 +143,8 @@ dialog input[type=text]{font:inherit;font-size:18px;width:100%;min-height:44px;p
 .fb.pri{background:var(--coral);border-color:var(--coral);color:#fff}
 .fb input{position:absolute;width:1px;height:1px;opacity:0}
 .fb:focus-within,.fb:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+dialog .tg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
+dialog .tg input{width:22px;height:22px;accent-color:#e4826a}
 #smsg{min-height:1.4em;color:var(--coral);margin:12px 0 0}
 code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -193,6 +195,7 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
   <label class="fb pri">換封面圖片<input id="cfile" type="file" accept="image/*"></label>
   <button id="creset" class="fb" type="button">用預設封面</button>
  </div>
+ <label class="tg"><input id="clabel" type="checkbox"> 在封面顯示標題框</label>
  <h3><label for="ctitle">封面標題</label></h3>
  <input id="ctitle" type="text" maxlength="12">
  <h3>匯入／匯出</h3>
@@ -210,12 +213,12 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const NOW=new Date(),TODAY_S=ymd(NOW),THIS_M=TODAY_S.slice(0,7);
-const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title'};
+const K={e:'flipledger.entries',c:'flipledger.cover',t:'flipledger.title',l:'flipledger.label'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
  del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let entries=ls.get(K.e,[]);if(!Array.isArray(entries))entries=[];
-let coverImg=ls.get(K.c,null),coverTitle=ls.get(K.t,'記帳本');
+let coverImg=ls.get(K.c,null),coverTitle=ls.get(K.t,'記帳本'),showLabel=ls.get(K.l,true)!==false;
 let MONTH=THIS_M;
 const save=()=>ls.set(K.e,entries);
 
@@ -302,7 +305,7 @@ function build(){
   <div class="brs">${cats.map(([c,v])=>`<div class="br"><span>${esc(c)}</span><span class="t"><i style="width:${v/cats[0][1]*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="tip">最大一筆：${M}/${+big.date.slice(8)} ${esc(big.note||big.category)}　${money(big.amount)} 元</p>`:''}
   <div class="pno">${last+2}</div></div></div>`;
- const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面"><div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div></div>`;
+ const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面">${showLabel?`<div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div>`:''}</div>`;
  const endpaper=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div>這本屬於：＿＿＿＿</div><div style="font-size:.8em;color:#8d897f">${Y} · ${M} 月</div></div></div>`;
  const back=`<div class="page end" data-density="hard"><div class="in">${lineCat}<div style="font-size:.85em">好好記帳，好好生活</div></div></div>`;
  labels=['封面','扉頁',`${M} 月總覽`,...days.map(d=>`${M}/${d.d} ${d.zh}`),'本月小結','封底'];
@@ -313,7 +316,7 @@ function build(){
 
 let sig='';
 function render(go,force){
- const ns=MONTH+coverTitle+(coverImg||'').length+JSON.stringify(entries.filter(e=>e.date&&e.date.startsWith(MONTH)));
+ const ns=MONTH+showLabel+coverTitle+(coverImg||'').length+JSON.stringify(entries.filter(e=>e.date&&e.date.startsWith(MONTH)));
  if(go==null&&!force&&ns===sig&&pf)return; sig=ns;
  const cur=go??(pf?pf.getCurrentPageIndex():0);
  if(pf){try{pf.destroy()}catch(e){}}
@@ -376,7 +379,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
 
 /* ---- 設定：封面、匯入／匯出 CSV ---- */
 const dlg=$('set'),smsg=t=>{$('smsg').textContent=t};
-$('openset').onclick=()=>{$('ctitle').value=coverTitle;smsg('');dlg.showModal()};
+$('openset').onclick=()=>{$('ctitle').value=coverTitle;$('clabel').checked=showLabel;smsg('');dlg.showModal()};
 $('closeset').onclick=()=>dlg.close();
 $('ctitle').addEventListener('change',()=>{coverTitle=$('ctitle').value.trim()||'記帳本';ls.set(K.t,coverTitle);render(0,true);smsg('封面標題已更新')});
 $('cfile').addEventListener('change',async()=>{const f=$('cfile').files[0];if(!f)return;
@@ -388,6 +391,7 @@ $('cfile').addEventListener('change',async()=>{const f=$('cfile').files[0];if(!f
   if(!ls.set(K.c,data)){smsg('圖片太大，存不進瀏覽器，換一張試試');return}
   coverImg=data;render(0,true);smsg('封面已更換')}catch(err){smsg('讀不到這張圖片')}
  $('cfile').value=''});
+$('clabel').addEventListener('change',()=>{showLabel=$('clabel').checked;ls.set(K.l,showLabel);render(0,true);smsg(showLabel?'封面標題框已顯示':'封面標題框已隱藏')});
 $('creset').onclick=()=>{coverImg=null;ls.del(K.c);render(0,true);smsg('已換回預設封面')};
 
 function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
@@ -423,7 +427,7 @@ $('exp').onclick=()=>{const q=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""
 /* 手機：記一筆按鈕 */
 const fab=$('fab');
 fab.onclick=()=>{$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(()=>$('amt').focus({preventScroll:true}),450)};
-if('IntersectionObserver' in window){const fio=new IntersectionObserver(es=>es.forEach(e=>fab.classList.toggle('hide',e.isIntersecting)),{rootMargin:'0px 0px -45% 0px'});fio.observe($('panel'))}
+if('IntersectionObserver' in window){const fio=new IntersectionObserver(es=>es.forEach(e=>fab.classList.toggle('hide',e.isIntersecting)),{rootMargin:'0px 0px 80px 0px'});fio.observe($('panel'))}
 
 drawCats();render(0);
 $('loading').remove();
