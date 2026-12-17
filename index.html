@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="記帳本">
-<meta name="theme-color" content="#232325">
+<meta name="theme-color" content="#a3232b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e4826a'/%3E%3Cpath d='M26 78c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"ChenYuLuoYan";src:url(chenyuluoyan.woff2) format("woff2");font-display:swap}
@@ -175,6 +175,44 @@ dialog .tg input{width:22px;height:22px;accent-color:#e4826a}
 #smsg{min-height:1.4em;color:var(--coral);margin:12px 0 0}
 code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+/* ===== 聖誕主題 ===== */
+:root{color-scheme:light;--coral:#a3232b;--hl:#efcfc8;--green:#2f4a42;--cream:#efe8dc;--paper:#fbf8f2}
+html{background:#d9cfc0}
+body{color:var(--green);background:transparent}
+body::before{content:"";position:fixed;inset:-60px;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.35) 22px 24px,transparent 24px 46px,rgba(163,35,43,.75) 46px 110px,transparent 110px 140px,rgba(47,74,66,.7) 140px 188px,transparent 188px 230px),repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.35) 22px 24px,transparent 24px 46px,rgba(163,35,43,.6) 46px 110px,transparent 110px 140px,rgba(47,74,66,.6) 140px 188px,transparent 188px 230px),#e7dfd0;filter:blur(16px) saturate(.9);opacity:.9}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(239,232,220,.42)}
+h1.app{color:var(--coral);font-size:32px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#loading{color:var(--cream)}
+.bar button,.mon button{border:0;background:var(--cream);color:var(--green);box-shadow:0 4px 14px rgba(47,74,66,.25)}
+.bar button:hover,.mon button:hover{background:#fff}
+.bar button.today{background:var(--coral);color:var(--cream)}
+.bar button.set{background:var(--green);color:var(--cream)}
+#pg{color:var(--green)}
+#mon{color:var(--green)}
+.hint{color:var(--green);opacity:.85}
+#panel{background:var(--cream);border-radius:28px;box-shadow:0 14px 40px rgba(47,74,66,.3)}
+#panel h2{color:var(--coral);border-bottom-color:var(--green)}
+.seg{border:0;background:#fff;box-shadow:inset 0 0 0 1px #d8cfc0}
+.seg button.on{background:var(--green);color:var(--cream)}
+.chips button{border-color:#d8cfc0}
+.chips button.on{background:var(--coral);border-color:var(--coral);color:var(--cream)}
+.save{background:var(--coral);box-shadow:0 6px 16px rgba(163,35,43,.3)}
+#list .in-c .v,.rows .in-c .a{color:var(--green)}
+#fab{background:var(--coral)!important}
+dialog{background:var(--cream);border-radius:24px}
+dialog h2{color:var(--coral)}
+.fb.pri{background:var(--green);border-color:var(--green)}
+.page.day .in,.page.sum .in,.page.wrapup .in{background:linear-gradient(var(--paper),var(--paper)) padding-box}
+.band span{background:var(--coral)}
+.today .dn{background:var(--coral)}
+.qt{background:var(--cream);border:1px solid #e2d6c6}
+.qt::before{color:var(--coral);border-bottom-color:#d9b7b2}
+.end{background:var(--green)}
+.end .in{color:var(--cream)}
+.br .t i{background:var(--coral)}
+.br:nth-child(even) .t i{background:var(--green)}
+.kp .hi b{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -240,10 +278,10 @@ code{font-family:inherit;background:#efebe3;padding:0 4px;border-radius:4px}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797526893';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797527080';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797526893"></script>
+<script src="pageflip.js?v=1797527080"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -323,7 +361,7 @@ function build(){
      <div class="qt">${quoteFor(Y,M,d.d)}</div></div>
     <div class="rc"><h3>${Y} / ${M} / ${d.d}${d.d===TODAY?'　今天':''}</h3>${body}</div>
    </div>
-   <div class="band"><span>今日支出</span><b>NT$ ${money(spent(d))}${inc?`<small style="font-size:.6em;color:#3f8a5f">　收入 +${money(inc)}</small>`:''}</b></div>
+   <div class="band"><span>今日支出</span><b>NT$ ${money(spent(d))}${inc?`<small style="font-size:.6em;color:#2f4a42">　收入 +${money(inc)}</small>`:''}</b></div>
    <div class="pno">${no}</div></div></div>`;
  };
  const total=days.reduce((s,d)=>s+spent(d),0),totIn=days.reduce((s,d)=>s+income(d),0);
