@@ -124,7 +124,12 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 #dt{-webkit-appearance:none;appearance:none;display:flex;align-items:center;max-width:100%;min-width:0;height:46px;padding:0 10px;line-height:44px}
 #dt::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;line-height:44px;height:44px;display:flex;align-items:center}
 #dt::-webkit-datetime-edit{padding:0;line-height:44px}
-#amt{font-size:26px!important}
+#amt{font-size:26px!important;flex:1;min-width:0}
+#amtres{flex:none;color:var(--coral);font-size:22px;white-space:nowrap}
+.calc{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.calc button{font:inherit;font-size:30px;line-height:1;min-height:42px;padding:0;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.calc button[data-op="bs"]{font-size:17px}
+.calc button[data-op="="]{background:var(--hl);border-color:var(--coral)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:17px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);cursor:pointer}
 .chips button.on{background:var(--hl);border-color:var(--coral)}
@@ -291,7 +296,8 @@ html,body,*{touch-action:manipulation}
   <form id="f" autocomplete="off">
    <div class="seg" role="group" aria-label="收支"><button type="button" data-t="支出" class="on">支出</button><button type="button" data-t="收入">收入</button></div>
    <label for="amt">金額</label>
-   <div class="amt"><span>NT$</span><input id="amt" type="number" inputmode="numeric" min="1" step="1" required placeholder="0"></div>
+   <div class="amt"><span>NT$</span><input id="amt" type="text" inputmode="decimal" enterkeyhint="done" required placeholder="0" aria-describedby="amtres"><output id="amtres" aria-live="polite"></output></div>
+   <div class="calc" role="group" aria-label="計算機"><button type="button" data-op="+" aria-label="加">+</button><button type="button" data-op="-" aria-label="減">−</button><button type="button" data-op="*" aria-label="乘">×</button><button type="button" data-op="/" aria-label="除">÷</button><button type="button" data-op="bs" aria-label="退格">退格</button><button type="button" data-op="=" aria-label="算出結果">=</button></div>
    <div class="lbl">分類</div>
    <div id="cats" class="chips"></div>
    <div id="addcat" class="addcat" hidden><input id="newcat" type="text" maxlength="8" placeholder="新分類名稱" aria-label="新分類名稱"><button type="button" id="addok">加入</button><button type="button" id="addno" class="ghost">取消</button></div>
@@ -334,10 +340,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529880';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529881';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529880"></script>
+<script src="pageflip.js?v=1797529881"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -544,14 +550,32 @@ $('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定？';setTimeout(()=>{b.classList.remove('sure');b.textContent='刪除'},3000);return}
  entries=entries.filter(x=>x.id!==b.dataset.del);save();render(dayIdx($('dt').value));msg('已刪除')};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* ---- 金額計算機：可輸入 120+85、3*45 這類算式 ---- */
+const calc=t=>{t=String(t).replace(/[，,\s]/g,'').replace(/[×xX＊]/g,'*').replace(/[÷／]/g,'/').replace(/[−－–]/g,'-').replace(/＋/g,'+');
+ if(!t)return NaN;let i=0;
+ const num=()=>{let sg=1;while(t[i]==='+'||t[i]==='-'){if(t[i]==='-')sg=-sg;i++}const m=/^\d*\.?\d+|^\d+\.?/.exec(t.slice(i));if(!m)return NaN;i+=m[0].length;return sg*parseFloat(m[0])};
+ const term=()=>{let v=num();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=num();v=o==='*'?v*r:v/r}return v};
+ let v=term();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=term();v=o==='+'?v+r:v-r}
+ return i===t.length&&isFinite(v)?v:NaN};
+const isExpr=t=>/\d\s*[+\-*\/×÷xX−－＋／＊]/.test(t);
+const showRes=()=>{const t=$('amt').value,v=calc(t);$('amtres').textContent=isExpr(t)&&isFinite(v)?'= '+money(Math.round(v)):''};
+$('amt').addEventListener('input',showRes);
+$('amt').addEventListener('keydown',e=>{if(e.key==='='){e.preventDefault();doEq()}});
+const doEq=()=>{const v=calc($('amt').value);if(isFinite(v)&&isExpr($('amt').value))$('amt').value=String(Math.round(v));showRes()};
+document.querySelector('.calc').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+document.querySelector('.calc').onclick=e=>{const b=e.target.closest('[data-op]');if(!b)return;const a=$('amt'),op=b.dataset.op;
+ if(op==='=')doEq();
+ else if(op==='bs')a.value=a.value.slice(0,-1);
+ else{if(!a.value&&op!=='-')return;a.value=a.value.replace(/[+\-*\/]$/,'')+op}
+ showRes();a.focus({preventScroll:true});const n=a.value.length;try{a.setSelectionRange(n,n)}catch(_){}};
 $('f').addEventListener('submit',e=>{e.preventDefault();
- const amount=Math.round(+$('amt').value);if(!(amount>0)){msg('請輸入金額');$('amt').focus();return}
+ const amount=Math.round(calc($('amt').value));if(!(amount>0)){msg('請輸入金額');$('amt').focus();return}
  const date=$('dt').value;if(!/^\d{4}-\d\d-\d\d$/.test(date)){msg('請選日期');return}
  const n=new Date(),ent={id:newId(),date,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,category:cat,note:$('note').value.trim(),amount,type};
  entries=[...entries,ent];
  if(!save()){entries=entries.slice(0,-1);msg('瀏覽器空間不足，沒存成功');return}
  MONTH=date.slice(0,7);render(dayIdx(date));
- msg(`已記下：${ent.note||ent.category} ${money(amount)} 元`);$('amt').value='';$('note').value=''});
+ msg(`已記下：${ent.note||ent.category} ${money(amount)} 元`);$('amt').value='';$('amtres').textContent='';$('note').value=''});
 
 /* ---- 設定：封面、匯入／匯出 CSV ---- */
 const dlg=$('set'),smsg=t=>{$('smsg').textContent=t};
