@@ -49,7 +49,10 @@ window.FLSync = {
         h.onEntries(s.docs.map(d => ({ ...d.data(), id: d.id })), s.metadata.fromCache, s.metadata.hasPendingWrites);
       }, e => h.onError(msgOf(e))));
       unsubs.push(onSnapshot(doc(db, 'users', uid), s => {
-        h.onCats(s.exists() && s.data().cats ? s.data().cats : null);
+        h.onProfile(s.exists() ? s.data() : {});
+      }, e => h.onError(msgOf(e))));
+      unsubs.push(onSnapshot(doc(db, 'users', uid, 'meta', 'cover'), s => {
+        h.onCover(s.exists() ? (s.data().img || '') : undefined);
       }, e => h.onError(msgOf(e))));
     });
     const clean = e => {
@@ -74,7 +77,10 @@ window.FLSync = {
           await b.commit().catch(x => h.onError(msgOf(x)));
         }
       },
-      saveCats: c => { if (!uid) return; setDoc(doc(db, 'users', uid), { cats: c }, { merge: true }).catch(x => h.onError(msgOf(x))); }
+      saveCats: c => { if (!uid) return; setDoc(doc(db, 'users', uid), { cats: c }, { merge: true }).catch(x => h.onError(msgOf(x))); },
+      saveProfile: o => { if (!uid) return; setDoc(doc(db, 'users', uid), o, { merge: true }).catch(x => h.onError(msgOf(x))); },
+      // 封面另外存一份文件（圖片較大）；'' 代表用預設封面
+      saveCover: img => { if (!uid) return; setDoc(doc(db, 'users', uid, 'meta', 'cover'), { img: img || '' }).catch(x => h.onError(msgOf(x))); }
     };
   }
 };
