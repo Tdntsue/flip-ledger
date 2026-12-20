@@ -356,11 +356,11 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529888';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529889';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529888"></script>
-<script src="sync.js?v=1797529888" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="pageflip.js?v=1797529889"></script>
+<script src="sync.js?v=1797529889" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -380,6 +380,7 @@ const ST={早餐:'cup',飲料:'cup',午餐:'bowl',晚餐:'bowl',宵夜:'bowl',�
 const DEF_CATS={支出:['早餐','午餐','晚餐','休閒','日用品'],收入:['薪水','其他']};
 let CATS=(()=>{const v=ls.get(K.k,null);return v&&Array.isArray(v.支出)&&Array.isArray(v.收入)?v:JSON.parse(JSON.stringify(DEF_CATS))})();
 let cloud=null;
+const pushProfile=()=>cloud&&cloud.saveProfile({title:coverTitle,label:showLabel,owner});
 const saveCats=()=>{ls.set(K.k,CATS);cloud&&cloud.saveCats(CATS)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ink='#262626';
@@ -616,19 +617,20 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
 const dlg=$('set'),smsg=t=>{$('smsg').textContent=t};
 $('openset').onclick=()=>{$('ctitle').value=coverTitle;$('cowner').value=owner;$('clabel').checked=showLabel;smsg('');dlg.showModal()};
 $('closeset').onclick=()=>dlg.close();
-$('cowner').addEventListener('change',()=>{owner=$('cowner').value.trim();ls.set(K.o,owner);render(1,true);smsg('扉頁名字已更新')});
-$('ctitle').addEventListener('change',()=>{coverTitle=$('ctitle').value.trim()||'記帳本';ls.set(K.t,coverTitle);render(0,true);smsg('封面標題已更新')});
+$('cowner').addEventListener('change',()=>{owner=$('cowner').value.trim();ls.set(K.o,owner);pushProfile();render(1,true);smsg('扉頁名字已更新')});
+$('ctitle').addEventListener('change',()=>{coverTitle=$('ctitle').value.trim()||'記帳本';ls.set(K.t,coverTitle);pushProfile();render(0,true);smsg('封面標題已更新')});
 $('cfile').addEventListener('change',async()=>{const f=$('cfile').files[0];if(!f)return;
  try{const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
   const W=900,H=Math.round(W*1.414),c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d'),r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;
   x.drawImage(img,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(url);
   const data=c.toDataURL('image/jpeg',.86);
-  if(!ls.set(K.c,data)){smsg('圖片太大，存不進瀏覽器，換一張試試');return}
+  if(!ls.set(K.c,data)&&!cloud?.user){smsg('圖片太大，存不進瀏覽器，換一張試試');return}
+  cloud&&cloud.saveCover(data);
   coverImg=data;render(0,true);smsg('封面已更換')}catch(err){smsg('讀不到這張圖片')}
  $('cfile').value=''});
-$('clabel').addEventListener('change',()=>{showLabel=$('clabel').checked;ls.set(K.l,showLabel);render(0,true);smsg(showLabel?'封面標題框已顯示':'封面標題框已隱藏')});
-$('creset').onclick=()=>{coverImg=null;ls.del(K.c);render(0,true);smsg('已換回預設封面')};
+$('clabel').addEventListener('change',()=>{showLabel=$('clabel').checked;ls.set(K.l,showLabel);pushProfile();render(0,true);smsg(showLabel?'封面標題框已顯示':'封面標題框已隱藏')});
+$('creset').onclick=()=>{coverImg=null;ls.del(K.c);cloud&&cloud.saveCover('');render(0,true);smsg('已換回預設封面')};
 
 function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
  for(let i=0;i<t.length;i++){const c=t[i];
@@ -700,7 +702,13 @@ function startSync(){if(cloud||!FB_CONFIG||!window.FLSync)return;
      if(up.length){cloud.addMany(up);list=[...list,...up];smsg(`已把這台裝置上的 ${up.length} 筆紀錄上傳到雲端`)}else smsg('同步完成');
      ls.set(SK,me.uid)}}
    entries=list;save();render();drawList()},
-  onCats(c){if(c&&Array.isArray(c.支出)&&Array.isArray(c.收入)){if(JSON.stringify(c)!==JSON.stringify(CATS)){CATS=c;ls.set(K.k,CATS);drawCats()}}else if(me)cloud.saveCats(CATS)},
+  onProfile(d){const c=d.cats;
+   if(c&&Array.isArray(c.支出)&&Array.isArray(c.收入)){if(JSON.stringify(c)!==JSON.stringify(CATS)){CATS=c;ls.set(K.k,CATS);drawCats()}}else if(me)cloud.saveCats(CATS);
+   if(d.title===undefined){if(me)pushProfile();return}
+   const t=d.title||'記帳本',l=d.label!==false,o=d.owner||'';
+   if(t!==coverTitle||l!==showLabel||o!==owner){coverTitle=t;showLabel=l;owner=o;ls.set(K.t,t);ls.set(K.l,l);ls.set(K.o,o);render(undefined,true)}},
+  onCover(img){if(img===undefined){if(me&&coverImg)cloud.saveCover(coverImg);return}
+   if(img!==(coverImg||'')){coverImg=img||null;if(img)ls.set(K.c,img);else ls.del(K.c);render(undefined,true)}},
   onError(m){smsg(m);msg(m)}});
  }catch(e){smsg('同步功能啟動失敗')}
  drawSync()}
