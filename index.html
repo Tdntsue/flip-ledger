@@ -344,10 +344,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529882';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529883';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529882"></script>
+<script src="pageflip.js?v=1797529883"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -573,7 +573,7 @@ document.querySelector('.calc').onclick=e=>{const b=e.target.closest('[data-op]'
  else{if(!a.value&&op!=='-')return;a.value=a.value.replace(/[+\-*\/]$/,'')+op}
  showRes();a.focus({preventScroll:true});const n=a.value.length;try{a.setSelectionRange(n,n)}catch(_){}};
 $('f').addEventListener('submit',e=>{e.preventDefault();
- const amount=Math.round(calc($('amt').value));if(!(amount>0)){msg('請輸入金額');$('amt').focus();return}
+ const amount=Math.round(calc($('amt').value))+0;if(!(amount>=0)){msg(amount<0?'金額不能是負的':'請輸入金額');$('amt').focus();return}
  const date=$('dt').value;if(!/^\d{4}-\d\d-\d\d$/.test(date)){msg('請選日期');return}
  const n=new Date(),ent={id:newId(),date,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,category:cat,note:$('note').value.trim(),amount,type};
  entries=[...entries,ent];
@@ -613,7 +613,7 @@ $('csv').addEventListener('change',async()=>{const f=$('csv').files[0];if(!f)ret
   let add=[],bad=0,dup=0;
   for(const r of rows){const g=n=>ix(n)<0?'':(r[ix(n)]||'').trim();
    const date=normDate(g('date')),amount=Math.abs(Math.round(+g('amount').replace(/[,\s$NT]/g,'')));
-   if(!date||!(amount>0)){bad++;continue}
+   if(!date||!(amount>=0)||!g('amount').trim()){bad++;continue}
    const tv=g('type').toLowerCase(),neg=+g('amount')<0;
    const e={id:newId()+add.length,date,time:normTime(g('time')),category:g('category')||'其他',note:g('note'),amount,type:/收入|income/.test(tv)?'收入':(tv?'支出':(neg?'支出':'支出'))};
    if(have.has(key(e))){dup++;continue}have.add(key(e));add.push(e)}
