@@ -200,6 +200,11 @@ h1.app{color:var(--coral);font-size:32px;text-shadow:0 1px 0 rgba(255,255,255,.6
 .hint{color:var(--green);opacity:.85}
 #panel{background:var(--cream);border-radius:28px;box-shadow:0 14px 40px rgba(47,74,66,.3)}
 #panel h2{color:var(--coral);border-bottom-color:var(--green)}
+#syncst{float:right;font-size:14px;color:var(--soft);margin-top:12px}
+#syncbox .row{margin-top:8px}
+#syncbox input{font:inherit;font-size:17px;width:100%;min-height:44px;padding:4px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);margin-top:6px}
+#syncbox .who{margin:4px 0 0;word-break:break-all}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--coral);text-decoration:underline;cursor:pointer;padding:4px}
 .seg{border:0;background:#fff;box-shadow:inset 0 0 0 1px #d8cfc0}
 .seg button.on{background:var(--green);color:var(--cream)}
 .chips button{border-color:#d8cfc0}
@@ -301,7 +306,7 @@ html,body,*{touch-action:manipulation}
  <p class="hint">拖曳頁角、點頁面邊緣或按左右鍵都能翻頁。資料只存在這個瀏覽器，記得定期在設定裡匯出備份。</p>
  </div>
  <aside id="panel">
-  <h2>記一筆</h2>
+  <h2>記一筆<small id="syncst"></small></h2>
   <form id="f" autocomplete="off">
    <div class="seg" role="group" aria-label="收支"><button type="button" data-t="支出" class="on">支出</button><button type="button" data-t="收入">收入</button></div>
    <label for="amt">金額</label>
@@ -325,6 +330,8 @@ html,body,*{touch-action:manipulation}
 </main>
 <dialog id="set">
  <h2>設定</h2>
+ <h3>雲端同步</h3>
+ <div id="syncbox"></div>
  <h3>封面</h3>
  <div class="row">
   <label class="fb pri">換封面圖片<input id="cfile" type="file" accept="image/*"></label>
@@ -353,6 +360,7 @@ html,body,*{touch-action:manipulation}
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
 <script src="pageflip.js?v=1797529887"></script>
+<script src="sync.js?v=1797529887" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -371,7 +379,8 @@ const WK=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'
 const ST={早餐:'cup',飲料:'cup',午餐:'bowl',晚餐:'bowl',宵夜:'bowl',交通:'bus',日用品:'bag'};
 const DEF_CATS={支出:['早餐','午餐','晚餐','休閒','日用品'],收入:['薪水','其他']};
 let CATS=(()=>{const v=ls.get(K.k,null);return v&&Array.isArray(v.支出)&&Array.isArray(v.收入)?v:JSON.parse(JSON.stringify(DEF_CATS))})();
-const saveCats=()=>ls.set(K.k,CATS);
+let cloud=null;
+const saveCats=()=>{ls.set(K.k,CATS);cloud&&cloud.saveCats(CATS)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ink='#262626';
 const box=`<rect x="4" y="4" width="92" height="72" rx="14" fill="#fff"/>`,g=`<g fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">`;
@@ -573,7 +582,7 @@ $('dt').addEventListener('change',()=>goDate($('dt').value));
 const msg=t=>{$('msg').textContent=t};
 $('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定？';setTimeout(()=>{b.classList.remove('sure');b.textContent='刪除'},3000);return}
- entries=entries.filter(x=>x.id!==b.dataset.del);save();render(dayIdx($('dt').value));msg('已刪除')};
+ cloud&&cloud.del(b.dataset.del);entries=entries.filter(x=>x.id!==b.dataset.del);save();render(dayIdx($('dt').value));msg('已刪除')};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---- 金額計算機：可輸入 120+85、3*45 這類算式 ---- */
 const calc=t=>{t=String(t).replace(/[，,\s]/g,'').replace(/[×xX＊]/g,'*').replace(/[÷／]/g,'/').replace(/[−－–]/g,'-').replace(/＋/g,'+');
@@ -598,7 +607,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
  const date=$('dt').value;if(!/^\d{4}-\d\d-\d\d$/.test(date)){msg('請選日期');return}
  const n=new Date(),ent={id:newId(),date,time:`${pad(n.getHours())}:${pad(n.getMinutes())}`,category:cat,note:$('note').value.trim(),amount,type};
  entries=[...entries,ent];
- if(!save()){entries=entries.slice(0,-1);msg('瀏覽器空間不足，沒存成功');return}
+ if(!save()&&!cloud?.user){entries=entries.slice(0,-1);msg('瀏覽器空間不足，沒存成功');return}
+ cloud&&cloud.add(ent);
  MONTH=date.slice(0,7);render(dayIdx(date));
  msg(`已記下：${ent.note||ent.category} ${money(amount)} 元`);$('amt').value='';$('amtres').textContent='';$('note').value=''});
 
@@ -639,7 +649,8 @@ $('csv').addEventListener('change',async()=>{const f=$('csv').files[0];if(!f)ret
    const e={id:newId()+add.length,date,time:normTime(g('time')),category:g('category')||'其他',note:g('note'),amount,type:/收入|income/.test(tv)?'收入':(tv?'支出':(neg?'支出':'支出'))};
    if(have.has(key(e))){dup++;continue}have.add(key(e));add.push(e)}
   const keep=entries;entries=[...entries,...add];
-  if(!save()){entries=keep;smsg('資料太多，瀏覽器存不下');return}
+  if(!save()&&!cloud?.user){entries=keep;smsg('資料太多，瀏覽器存不下');return}
+  if(add.length&&cloud)cloud.addMany(add);
   if(add.length){const last=add.map(e=>e.date).sort().pop();MONTH=last.slice(0,7);$('dt').value=last;render(2,true)}
   smsg(`匯入 ${add.length} 筆${dup?`，略過重複 ${dup} 筆`:''}${bad?`，無法讀取 ${bad} 行`:''}`)}
  catch(err){smsg('讀不到這個檔案')}
@@ -657,6 +668,43 @@ if('IntersectionObserver' in window){const fio=new IntersectionObserver(es=>es.f
 
 drawCats();render(0);
 $('loading').remove();
+
+/* ---- 雲端同步（Firebase）：手機和電腦登入同一個帳號就會同步 ---- */
+const FB_CONFIG=null;
+const SK='flipledger.syncedUid',keyOf=e=>[e.date,e.time||'',e.category,e.note||'',+e.amount,e.type].join('|');
+let firstSnap=true,me=null;
+function drawSync(){const b=$('syncbox');
+ if(!FB_CONFIG){b.innerHTML='<p class="n">雲端同步還沒設定好。</p>';$('syncst').textContent='';return}
+ if(!window.FLSync||!cloud){b.innerHTML='<p class="n">同步功能載入中…（需要網路）</p>';return}
+ if(me){b.innerHTML=`<p class="who">已登入：${esc(me.email||me.name||'')}</p><p class="n">手機和電腦用同一個帳號登入，資料就會自動同步。</p><div class="row"><button type="button" class="fb" id="sout">登出</button></div>`;
+  $('sout').onclick=()=>{cloud.out();smsg('已登出，這台裝置上的資料還在，但不會再同步')};$('syncst').textContent='☁ 已同步';return}
+ $('syncst').textContent='';
+ b.innerHTML=`<p class="n">登入後，手機和電腦的帳會自動同步。不登入也能照常使用。</p>
+  <div class="row"><button type="button" class="fb pri" id="sg">用 Google 登入</button></div>
+  <p class="n" style="margin-top:10px">或用 Email（iPhone 主畫面 App 若 Google 視窗跳不出來，請用這個）：</p>
+  <input id="sem" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
+  <input id="spw" type="password" autocomplete="current-password" placeholder="密碼（至少 6 個字）" aria-label="密碼">
+  <div class="row"><button type="button" class="fb pri" id="sin">登入</button><button type="button" class="fb" id="sup">註冊新帳號</button><button type="button" class="lnk" id="srs">忘記密碼</button></div>`;
+ const run=(p,ok)=>p.then(()=>ok&&smsg(ok)).catch(m=>smsg(m));
+ $('sg').onclick=()=>run(cloud.google());
+ $('sin').onclick=()=>run(cloud.emailIn($('sem').value.trim(),$('spw').value));
+ $('sup').onclick=()=>run(cloud.emailUp($('sem').value.trim(),$('spw').value),'註冊成功，已登入');
+ $('srs').onclick=()=>{const em=$('sem').value.trim();if(!em){smsg('先在上面填 Email');return}run(cloud.reset(em),'重設密碼的信已寄出，請到信箱收信')}}
+function startSync(){if(cloud||!FB_CONFIG||!window.FLSync)return;
+ try{cloud=FLSync.start(FB_CONFIG,{
+  onUser(u){me=u;firstSnap=true;drawSync();if(u)smsg('已登入，正在同步…')},
+  onEntries(list,fromCache){
+   if(firstSnap&&fromCache&&!list.length)return;
+   if(firstSnap){firstSnap=false;
+    if(ls.get(SK,'')!==me.uid){const have=new Set(list.map(keyOf)),up=entries.filter(e=>!have.has(keyOf(e)));
+     if(up.length){cloud.addMany(up);list=[...list,...up];smsg(`已把這台裝置上的 ${up.length} 筆紀錄上傳到雲端`)}else smsg('同步完成');
+     ls.set(SK,me.uid)}}
+   entries=list;save();render();drawList()},
+  onCats(c){if(c&&Array.isArray(c.支出)&&Array.isArray(c.收入)){if(JSON.stringify(c)!==JSON.stringify(CATS)){CATS=c;ls.set(K.k,CATS);drawCats()}}else if(me)cloud.saveCats(CATS)},
+  onError(m){smsg(m);msg(m)}});
+ }catch(e){smsg('同步功能啟動失敗')}
+ drawSync()}
+window.__flsync=startSync;startSync();drawSync();
 /* 跨過午夜後回到 App，自動換成新的一天 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY_S&&!$('amt').value&&!$('note').value)location.reload()});
 }
