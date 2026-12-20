@@ -223,6 +223,8 @@ dialog h2{color:var(--coral)}
 .seg button[data-t="收入"].on{background:var(--green);color:var(--cream)}
 #panel:has(.seg button[data-t="收入"].on) .save{background:var(--green);box-shadow:0 6px 16px rgba(47,74,66,.3)}
 #panel:has(.seg button[data-t="收入"].on) .chips button.on{background:var(--green);border-color:var(--green)}
+.rows .tg{--hl:#f1c9c4;color:var(--coral)}
+.rows .in-c .tg{--hl:#cfe0d6;color:var(--green)}
 #panel:has(.seg button[data-t="收入"].on) input:focus-visible{outline-color:var(--green)}
 #panel:has(.seg button[data-t="收入"].on) #amtres{color:var(--green)}
 #panel:has(.seg button[data-t="收入"].on) .calc button[data-op="="]{background:#d5e0d9;border-color:var(--green)}
@@ -344,10 +346,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529883';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529884';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529883"></script>
+<script src="pageflip.js?v=1797529884"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -447,7 +449,7 @@ function build(){
   return {d,w:WK[dt.getDay()],zh:WZ[dt.getDay()],items,tags:[...new Set(r.map(e=>e.category))].slice(0,4),s:out[0]&&ST[out[0].category]||'cat'};
  });
  const dayPage=(d,no)=>{
-  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0?'in-c':''}"><span class="nm"><span class="tg">${esc(c)}</span><span class="tx">${segs(n)}<span class="c">${esc(t)}</span></span></span><i></i><span class="a">${a<0?'+'+money(-a):money(a)}</span></li>`).join(''):'';
+  const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0||Object.is(a,-0)?'in-c':''}"><span class="nm"><span class="tg">${esc(c)}</span><span class="tx">${segs(n)}<span class="c">${esc(t)}</span></span></span><i></i><span class="a">${a<0||Object.is(a,-0)?'+'+money(-a):money(a)}</span></li>`).join(''):'';
   const body=d.items?`<ul class="rows">${rows}</ul><div class="blank"></div>`:`<div class="empty">這天沒有紀錄</div><div class="blank"></div>`;
   const inc=income(d);
   return `<div class="page day${d.d===TODAY?' today':''}"><div class="in">${d.d===TODAY?clip:''}
