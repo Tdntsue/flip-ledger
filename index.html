@@ -356,11 +356,11 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529889';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529890';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529889"></script>
-<script src="sync.js?v=1797529889" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="pageflip.js?v=1797529890"></script>
+<script src="sync.js?v=1797529890" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -517,9 +517,13 @@ function render(go,force){
   startPage:Math.min(Math.max(cur,0),pages.length-1),showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:800,mobileScrollSupport:false});
  pf.loadFromHTML(book.querySelectorAll('.page'));
  pf.on('flip',e=>{upd(e.data);syncDate(e.data)});upd(pf.getCurrentPageIndex());
- drawList();fitDays();
+ drawList();fitDays();alignPanel();
 }
 /* 一天紀錄太多時自動縮小字，避免超出頁面 */
+/* 電腦版：記一筆面板的頂端對齊書本 */
+function alignPanel(){const p=$('panel');if(!p)return;
+ if(matchMedia('(min-width:901px)').matches){p.style.marginTop='0px';const d=wrap.getBoundingClientRect().top-p.getBoundingClientRect().top;p.style.marginTop=Math.max(0,d)+'px'}else p.style.marginTop=''}
+addEventListener('resize',()=>alignPanel());
 function fitDays(){
  const pgs=[...wrap.querySelectorAll('.page.day')],ref=[...wrap.querySelectorAll('.page')].find(x=>x.offsetWidth>0);
  if(!ref||!pgs.length)return;const W=ref.offsetWidth,H=ref.offsetHeight;
@@ -669,7 +673,7 @@ fab.onclick=()=>{$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduce
 if('IntersectionObserver' in window){const fio=new IntersectionObserver(es=>es.forEach(e=>fab.classList.toggle('hide',e.isIntersecting)),{rootMargin:'0px 0px 80px 0px'});fio.observe($('panel'))}
 
 drawCats();render(0);
-$('loading').remove();
+$('loading').remove();alignPanel();document.fonts&&document.fonts.ready.then(()=>alignPanel());
 
 /* ---- 雲端同步（Firebase）：手機和電腦登入同一個帳號就會同步 ---- */
 const FB_CONFIG={apiKey:"AIzaSyDsm6HPbc7pd13rjzKISXpnXyXwZ5PwdYM",authDomain:"flip-ledger-44941.firebaseapp.com",projectId:"flip-ledger-44941",storageBucket:"flip-ledger-44941.firebasestorage.app",messagingSenderId:"440003150761",appId:"1:440003150761:web:5953f361e1b6cf99c2bab8"};
