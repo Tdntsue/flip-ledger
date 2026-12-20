@@ -99,6 +99,8 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .br .t{height:.8em;background:#efebe3;border-radius:.4em;overflow:hidden}
 .br .t i{display:block;height:100%;background:var(--coral);border-radius:.4em}
 .br .v{text-align:right}
+.brs.two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);column-gap:1.1em;row-gap:0;font-size:.74em}
+.brs.two .br{grid-template-columns:2.3em 1fr 2.7em;gap:.3em}
 .br.nope .v{color:#b3ada2}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin-top:1em}
 .kp div{border:1px solid var(--rule);padding:.4em .6em}
@@ -346,10 +348,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529885';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529886';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529885"></script>
+<script src="pageflip.js?v=1797529886"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -471,7 +473,7 @@ function build(){
  const recDays=days.filter(d=>d.items).length,span=TODAY||last;
  const summary=`<div class="page sum"><div class="in">
   <h2>${M} 月總覽</h2><div class="sub">${M}/1 – ${M}/${last}　共 ${E.length} 筆</div>
-  <div class="brs">${days.map((d,i)=>`<button class="br${d.items?'':' nope'}" data-go="${i+2}"><span>${d.d}日</span><span class="t"><i style="width:${spent(d)/maxD*100}%"></i></span><span class="v">${d.items?money(spent(d)):'—'}</span></button>`).join('')}</div>
+  <div class="brs${days.length>14?' two':''}" style="--rows:${Math.ceil(days.length/2)}">${days.map((d,i)=>`<button class="br${d.items?'':' nope'}" data-go="${i+2}"><span>${d.d}日</span><span class="t"><i style="width:${spent(d)/maxD*100}%"></i></span><span class="v">${d.items?money(spent(d)):'—'}</span></button>`).join('')}</div>
   <p class="tip">${E.length?'點任一天就會翻到那一頁':'這個月還沒有紀錄，用右邊的面板記一筆，或在「設定」匯入 CSV'}</p><div class="pno">${last+2}</div></div></div>`;
  const wrapup=`<div class="page wrapup"><div class="in">
   <h2>本月小結</h2><div class="sub">到 ${M}/${span} 為止</div>
