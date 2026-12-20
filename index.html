@@ -346,10 +346,10 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529884';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529885';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529884"></script>
+<script src="pageflip.js?v=1797529885"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -466,7 +466,8 @@ function build(){
  const outs=E.filter(e=>e.type!=='收入');
  const big=[...outs].sort((a,b)=>b.amount-a.amount)[0];
  const cat={};outs.forEach(e=>cat[e.category]=(cat[e.category]||0)+e.amount);
- const cats=Object.entries(cat).sort((a,b)=>b[1]-a[1]);
+ let cats=Object.entries(cat).sort((a,b)=>b[1]-a[1]);
+ if(cats.length>7)cats=[...cats.slice(0,6),['其餘',cats.slice(6).reduce((t,[,v])=>t+v,0)]];
  const recDays=days.filter(d=>d.items).length,span=TODAY||last;
  const summary=`<div class="page sum"><div class="in">
   <h2>${M} 月總覽</h2><div class="sub">${M}/1 – ${M}/${last}　共 ${E.length} 筆</div>
@@ -477,7 +478,7 @@ function build(){
   <div class="kp"><div><small>已花</small><b>${money(total)}</b></div><div class="hi"><small>平均每天</small><b>${money(Math.round(total/span))}</b></div>
   <div><small>收入</small><b>${money(totIn)}</b></div><div><small>有記帳的天數</small><b>${recDays} / ${span}</b></div></div>
   ${cats.length?`<h3 class="ch">花最多的類別</h3>
-  <div class="brs">${cats.map(([c,v])=>`<div class="br"><span>${esc(c)}</span><span class="t"><i style="width:${v/cats[0][1]*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
+  <div class="brs">${cats.map(([c,v])=>`<div class="br"><span>${esc(c)}</span><span class="t"><i style="width:${v/Math.max(...cats.map(x=>x[1]))*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
   ${big?`<p class="tip">最大一筆：${M}/${+big.date.slice(8)} ${esc(big.note||big.category)}　${money(big.amount)} 元</p>`:''}
   <div class="pno">${last+1}</div></div></div>`;
  const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面">${showLabel?`<div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div>`:''}</div>`;
