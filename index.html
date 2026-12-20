@@ -356,11 +356,11 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529887';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529888';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529887"></script>
-<script src="sync.js?v=1797529887" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="pageflip.js?v=1797529888"></script>
+<script src="sync.js?v=1797529888" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -670,7 +670,7 @@ drawCats();render(0);
 $('loading').remove();
 
 /* ---- 雲端同步（Firebase）：手機和電腦登入同一個帳號就會同步 ---- */
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyDsm6HPbc7pd13rjzKISXpnXyXwZ5PwdYM",authDomain:"flip-ledger-44941.firebaseapp.com",projectId:"flip-ledger-44941",storageBucket:"flip-ledger-44941.firebasestorage.app",messagingSenderId:"440003150761",appId:"1:440003150761:web:5953f361e1b6cf99c2bab8"};
 const SK='flipledger.syncedUid',keyOf=e=>[e.date,e.time||'',e.category,e.note||'',+e.amount,e.type].join('|');
 let firstSnap=true,me=null;
 function drawSync(){const b=$('syncbox');
