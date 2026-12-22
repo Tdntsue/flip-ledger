@@ -114,6 +114,11 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 .bookcol{display:flex;flex-direction:column;align-items:center;gap:14px}
 #panel{background:var(--paper);color:var(--ink);border-radius:10px;padding:20px 20px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:18px}
 #panel h2{margin:0 0 12px;font-weight:400;font-size:28px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+@media(min-width:901px){.page.day[data-day]{cursor:pointer}.page.day.sel .in{box-shadow:inset 0 0 0 3px rgba(47,74,66,.35)}}
+#spread{display:flex;gap:6px;margin:6px 0 4px}
+#spread[hidden]{display:none}
+#spread button{flex:1;font:inherit;font-size:15px;min-height:36px;border:1px solid var(--rule);border-radius:18px;background:#fff;color:var(--ink);cursor:pointer}
+#spread button.on{background:var(--green);border-color:var(--green);color:var(--cream)}
 #panel h3{margin:18px 0 4px;font-weight:400;font-size:18px;color:var(--soft);border-top:1px dashed var(--rule);padding-top:12px}
 #panel label,#panel .lbl{display:block;margin:12px 0 4px;color:var(--soft);font-size:16px}
 #panel input{font:inherit;font-size:18px;width:100%;min-height:44px;padding:4px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
@@ -303,7 +308,7 @@ html,body,*{touch-action:manipulation}
   <button id="towrap">本月小結</button>
   <button id="openset" class="set">設定</button>
  </div>
- <p class="hint">拖曳頁角、點頁面邊緣或按左右鍵都能翻頁。資料只存在這個瀏覽器，記得定期在設定裡匯出備份。</p>
+ <p class="hint">拖曳頁角、點頁角或按左右鍵都能翻頁；雙頁時點左頁或右頁，就能在右邊編輯那一天。登入雲端同步可以備份，沒登入的話資料只存在這個瀏覽器。</p>
  </div>
  <aside id="panel">
   <h2>記一筆<small id="syncst"></small></h2>
@@ -323,6 +328,7 @@ html,body,*{touch-action:manipulation}
    <p id="msg" role="status"></p>
   </form>
   <h3 id="lh">今天的紀錄</h3>
+  <div id="spread" class="spread" role="group" aria-label="選擇要看的那一頁" hidden></div>
   <ul id="list"></ul>
  </aside>
  </div>
@@ -356,11 +362,11 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529891';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529892';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529891"></script>
-<script src="sync.js?v=1797529891" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="pageflip.js?v=1797529892"></script>
+<script src="sync.js?v=1797529892" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -466,7 +472,7 @@ function build(){
   const rows=d.items?d.items.map(([n,a,c,t])=>`<li class="${a<0||Object.is(a,-0)?'in-c':''}"><span class="nm"><span class="tg">${esc(c)}</span><span class="tx">${segs(n)}<span class="c">${esc(t)}</span></span></span><i></i><span class="a">${a<0||Object.is(a,-0)?'+'+money(-a):money(a)}</span></li>`).join(''):'';
   const body=d.items?`<ul class="rows">${rows}</ul><div class="blank"></div>`:`<div class="empty">這天沒有紀錄</div><div class="blank"></div>`;
   const inc=income(d);
-  return `<div class="page day${d.d===TODAY?' today':''}"><div class="in">${d.d===TODAY?clip:''}
+  return `<div class="page day${d.d===TODAY?' today':''}" data-day="${MONTH}-${pad(d.d)}"><div class="in">${d.d===TODAY?clip:''}
    <div class="grid">
     <div class="lc"><div class="wk">${d.w}</div><div class="dn">${d.d}</div><div class="zh">${M}月 ${d.zh}</div>${xmasArt(d.d)}
      <div class="qt">${quoteFor(Y,M,d.d)}</div></div>
@@ -514,10 +520,10 @@ function render(go,force){
  const book=wrap.firstChild,pages=build();
  book.innerHTML=pages.join('');
  pf=new St.PageFlip(book,{width:420,height:594,size:'stretch',minWidth:240,maxWidth:600,minHeight:340,maxHeight:848,
-  startPage:Math.min(Math.max(cur,0),pages.length-1),showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:800,mobileScrollSupport:false});
+  startPage:Math.min(Math.max(cur,0),pages.length-1),showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:800,mobileScrollSupport:false,disableFlipByClick:matchMedia('(min-width:901px)').matches});
  pf.loadFromHTML(book.querySelectorAll('.page'));
  pf.on('flip',e=>{upd(e.data);syncDate(e.data)});upd(pf.getCurrentPageIndex());
- drawList();fitDays();alignPanel();
+ syncDate(pf.getCurrentPageIndex());fitDays();alignPanel();
 }
 /* 一天紀錄太多時自動縮小字，避免超出頁面 */
 /* 電腦版：記一筆面板的頂端對齊書本 */
@@ -538,13 +544,22 @@ function fitDays(){
  m.remove()}
 document.fonts&&document.fonts.ready.then(()=>fitDays());
 const upd=i=>{pg.textContent=labels[i]??''};
+/* 電腦版雙頁：左右兩天都能切換到記帳面板 */
+let spread=[];
 function syncDate(i){
- const isDay=k=>k>=2&&k<=1+dayCount;
- const k=isDay(i)?i:(pf&&pf.getOrientation()==='landscape'&&isDay(i+1)?i+1:-1);
- if(k<0)return;
- const v=`${MONTH}-${pad(k-1)}`;
- if($('dt').value!==v){$('dt').value=v;drawList()}
+ const isDay=k=>k>=2&&k<=1+dayCount,land=pf&&pf.getOrientation()==='landscape';
+ const ks=(land?[i,i+1]:[i]).filter(isDay),ds=ks.map(k=>`${MONTH}-${pad(k-1)}`);
+ spread=ds.length===2?ds:[];
+ const sp=$('spread');sp.hidden=!spread.length;
+ sp.innerHTML=spread.map((d,n)=>`<button type="button" data-sd="${d}">${n?'右頁':'左頁'} ${+d.slice(5,7)}/${+d.slice(8)}</button>`).join('');
+ if(!ds.length){drawList();return}
+ const v=ds.includes($('dt').value)?$('dt').value:(ds.includes(TODAY_S)?TODAY_S:ds[0]);
+ if($('dt').value!==v)$('dt').value=v;
+ drawList()
 }
+wrap.addEventListener('click',e=>{if(!spread.length||e.target.closest('[data-go]'))return;const pgEl=e.target.closest('.page.day[data-day]');
+ if(pgEl&&spread.includes(pgEl.dataset.day)){$('dt').value=pgEl.dataset.day;drawList()}},true);
+$('spread').onclick=e=>{const b=e.target.closest('[data-sd]');if(!b)return;$('dt').value=b.dataset.sd;drawList()};
 const shiftMonth=n=>{const y=+MONTH.slice(0,4),m=+MONTH.slice(5,7)-1+n,d=new Date(y,m,1);MONTH=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
  $('dt').value=MONTH===THIS_M?TODAY_S:MONTH+'-01';render(2)};
 $('pm').onclick=()=>shiftMonth(-1);$('nm').onclick=()=>shiftMonth(1);
@@ -579,6 +594,8 @@ const dayIdx=date=>1+ +date.slice(8);
 function drawList(){
  const d=$('dt').value,L=entries.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  $('lh').textContent=(d===TODAY_S?'今天':`${+d.slice(5,7)}/${+d.slice(8)}`)+' 的紀錄';
+ $('spread').querySelectorAll('[data-sd]').forEach(b=>b.classList.toggle('on',b.dataset.sd===d));
+ wrap.querySelectorAll('.page.day[data-day]').forEach(x=>x.classList.toggle('sel',spread.length>0&&x.dataset.day===d));
  $('list').innerHTML=L.length?L.map(e=>`<li class="${e.type==='收入'?'in-c':''}"><span class="n">${esc(e.note||e.category)}<small>${esc(e.category)} ${esc(e.time||'')}</small></span><span class="v">${e.type==='收入'?'+':''}${money(e.amount)}</span><button type="button" data-prev="${esc(e.id)}" aria-label="把這筆移至前一天">移至前一天</button><button type="button" data-del="${esc(e.id)}" aria-label="刪除這筆">刪除</button></li>`).join('')
   :'<li class="none">還沒有紀錄</li>';
 }
