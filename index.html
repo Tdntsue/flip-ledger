@@ -143,7 +143,7 @@ h1.app{margin:0;font-weight:400;font-size:26px;letter-spacing:.04em;color:#f3efe
 #list .n{flex:1}
 #list .n small{color:var(--soft);font-size:13px;margin-left:4px;display:inline-block;white-space:nowrap}
 #list .in-c .v{color:#3f8a5f}
-#list button{font:inherit;font-size:14px;min-width:44px;min-height:36px;border:1px solid var(--rule);border-radius:18px;background:none;color:var(--soft);cursor:pointer}
+#list button{flex:none;font:inherit;font-size:14px;min-width:44px;padding:0 8px;min-height:36px;border:1px solid var(--rule);border-radius:18px;background:none;color:var(--soft);cursor:pointer}
 #list button.sure{background:#c0392b;border-color:#c0392b;color:#fff}
 #list .none{color:#b3ada2}
 #fab{display:none}
@@ -356,11 +356,11 @@ html,body,*{touch-action:manipulation}
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */
-(function(){var V='1797529890';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+(function(){var V='1797529891';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
  if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
 </script>
-<script src="pageflip.js?v=1797529890"></script>
-<script src="sync.js?v=1797529890" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="pageflip.js?v=1797529891"></script>
+<script src="sync.js?v=1797529891" async onload="window.__flsync&&window.__flsync()"></script>
 <script>
 {
 const pad=n=>String(n).padStart(2,'0');
@@ -579,13 +579,18 @@ const dayIdx=date=>1+ +date.slice(8);
 function drawList(){
  const d=$('dt').value,L=entries.filter(e=>e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  $('lh').textContent=(d===TODAY_S?'今天':`${+d.slice(5,7)}/${+d.slice(8)}`)+' 的紀錄';
- $('list').innerHTML=L.length?L.map(e=>`<li class="${e.type==='收入'?'in-c':''}"><span class="n">${esc(e.note||e.category)}<small>${esc(e.category)} ${esc(e.time||'')}</small></span><span class="v">${e.type==='收入'?'+':''}${money(e.amount)}</span><button type="button" data-del="${esc(e.id)}" aria-label="刪除這筆">刪除</button></li>`).join('')
+ $('list').innerHTML=L.length?L.map(e=>`<li class="${e.type==='收入'?'in-c':''}"><span class="n">${esc(e.note||e.category)}<small>${esc(e.category)} ${esc(e.time||'')}</small></span><span class="v">${e.type==='收入'?'+':''}${money(e.amount)}</span><button type="button" data-prev="${esc(e.id)}" aria-label="把這筆移至前一天">移至前一天</button><button type="button" data-del="${esc(e.id)}" aria-label="刪除這筆">刪除</button></li>`).join('')
   :'<li class="none">還沒有紀錄</li>';
 }
 const goDate=d=>{if(!d)return;const m=d.slice(0,7);if(m!==MONTH){MONTH=m;render(dayIdx(d))}else if(pf)pf.flip(dayIdx(d));drawList()};
 $('dt').addEventListener('change',()=>goDate($('dt').value));
 const msg=t=>{$('msg').textContent=t};
-$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;
+$('list').onclick=e=>{const pv=e.target.closest('[data-prev]');
+ if(pv){const x=entries.find(y=>y.id===pv.dataset.prev);if(!x)return;
+  const [Y,M,D]=x.date.split('-').map(Number),nd=ymd(new Date(Y,M-1,D-1)),moved={...x,date:nd};
+  entries=entries.map(y=>y.id===x.id?moved:y);save();cloud&&cloud.add(moved);render(dayIdx($('dt').value));
+  msg(`已把「${x.note||x.category}」移到 ${+nd.slice(5,7)}/${+nd.slice(8)}`);return}
+ const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定？';setTimeout(()=>{b.classList.remove('sure');b.textContent='刪除'},3000);return}
  cloud&&cloud.del(b.dataset.del);entries=entries.filter(x=>x.id!==b.dataset.del);save();render(dayIdx($('dt').value));msg('已刪除')};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
