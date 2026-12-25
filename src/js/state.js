@@ -6,11 +6,15 @@ import { KEYS, readStored, removeStored, writeStored } from './storage.js';
 
 export const DEFAULT_TITLE = '記帳本';
 
-const storedEntries = readStored(KEYS.entries, []);
+function readEntries() {
+  const stored = readStored(KEYS.entries, []);
+  return Array.isArray(stored) ? stored.filter(entry => entry && typeof entry === 'object') : [];
+}
+
 const storedCategories = readStored(KEYS.categories, null);
 
 export const state = {
-  entries: Array.isArray(storedEntries) ? storedEntries : [],
+  entries: readEntries(),
   categories: isCategories(storedCategories) ? storedCategories : defaultCategories(),
   coverImage: readStored(KEYS.cover, null), // null 代表預設封面
   coverTitle: readStored(KEYS.title, DEFAULT_TITLE),
@@ -38,6 +42,11 @@ export function replaceEntries(entries) {
 export function applyEntries(entries) {
   state.entries = entries;
   writeStored(KEYS.entries, entries);
+}
+
+/** 另一個分頁存了新的帳目，重新讀進來 */
+export function reloadEntries() {
+  state.entries = readEntries();
 }
 
 /* ---- 分類 ---- */

@@ -1,6 +1,6 @@
 // CSV 匯入／匯出的純函式。
 import { normalizeDate, normalizeTime } from './dates.js';
-import { byDateTime, dedupeKey, EXPENSE, INCOME, newId } from './entries.js';
+import { byDateTime, createMatcher, EXPENSE, INCOME, newId } from './entries.js';
 
 const COLUMNS = ['date', 'time', 'category', 'note', 'amount', 'type'];
 const BOM = '\uFEFF';
@@ -59,7 +59,7 @@ export function readEntriesCsv(text, existing) {
   const columns = header.map(name => name.trim().toLowerCase());
   if (!columns.includes('date') || !columns.includes('amount')) return null;
 
-  const known = new Set(existing.map(dedupeKey));
+  const isDuplicate = createMatcher(existing);
   const added = [];
   let invalid = 0;
   let duplicates = 0;
@@ -81,12 +81,10 @@ export function readEntriesCsv(text, existing) {
       amount,
       type: /收入|income/i.test(cell('type')) ? INCOME : EXPENSE
     };
-    const key = dedupeKey(entry);
-    if (known.has(key)) {
+    if (isDuplicate(entry)) {
       duplicates += 1;
       continue;
     }
-    known.add(key);
     added.push(entry);
   }
   return { added, invalid, duplicates };
@@ -94,7 +92,7 @@ export function readEntriesCsv(text, existing) {
 
 function quoteCell(value) {
   const text = String(value ?? '');
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 export function writeEntriesCsv(entries) {

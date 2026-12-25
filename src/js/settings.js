@@ -1,12 +1,12 @@
 // 設定視窗：封面、扉頁名字、CSV 匯入與匯出。
-import { renderBook } from './book.js';
+import { renderAtDate, renderBook } from './book.js';
 import { cloud } from './cloud.js';
-import { monthOf, TODAY } from './dates.js';
+import { TODAY } from './dates.js';
 import { readEntriesCsv, writeEntriesCsv } from './csv.js';
 import { $, selectDate, showSettingsMessage } from './dom.js';
-import { COVER_PAGE, ENDPAPER_PAGE, FIRST_DAY_PAGE } from './pages.js';
+import { COVER_PAGE, ENDPAPER_PAGE } from './pages.js';
 import {
-  clearCoverImage, DEFAULT_TITLE, replaceEntries, setCoverImage, setCoverTitle, setOwner, setShowLabel, showMonth, state
+  clearCoverImage, DEFAULT_TITLE, replaceEntries, setCoverImage, setCoverTitle, setOwner, setShowLabel, state
 } from './state.js';
 
 const COVER_WIDTH = 900;
@@ -71,9 +71,8 @@ async function importCsv(file) {
     if (added.length) {
       cloud.addEntries(added);
       const latest = added.map(entry => entry.date).sort().pop();
-      showMonth(monthOf(latest));
       selectDate(latest);
-      renderBook({ page: FIRST_DAY_PAGE });
+      renderAtDate(latest);
     }
     showSettingsMessage(`匯入 ${added.length} 筆${duplicates ? `，略過重複 ${duplicates} 筆` : ''}${invalid ? `，無法讀取 ${invalid} 行` : ''}`);
   } catch {

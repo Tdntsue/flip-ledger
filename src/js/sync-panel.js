@@ -7,6 +7,7 @@ import { cloud, connectCloud } from './cloud.js';
 import { drawDayList } from './day-list.js';
 import { $, showMessage, showSettingsMessage } from './dom.js';
 import { missingFrom } from './entries.js';
+import { reconcile } from './outbox.js';
 import { escapeHtml } from './format.js';
 import { applyCategories, applyCoverImage, applyEntries, applyProfile, DEFAULT_TITLE, pushProfile, state } from './state.js';
 import { KEYS, readStored, writeStored } from './storage.js';
@@ -21,12 +22,18 @@ const FIREBASE_CONFIG = {
 };
 
 let user = null; // 登入中的使用者；沒登入為 null
-let awaitingFirstSnapshot = true;
+let awaitingFirstSnapshot = true; // 這次登入後，還沒收到伺服器的資料
+let status = '';
 
 /* ---- 登入區塊 ---- */
 
+function showStatus(text) {
+  status = text;
+  $('syncst').textContent = user ? `☁ ${status}` : '';
+}
+
 function drawSyncPanel() {
-  $('syncst').textContent = user ? '☁ 已同步' : '';
+  showStatus(status);
   if (!cloud.connected) {
     $('syncbox').innerHTML = '<p class="n">同步功能載入中…（需要網路）</p>';
   } else if (user) {
@@ -77,13 +84,13 @@ function drawSignInForm() {
 function mergeOnFirstSync(cloudEntries) {
   if (readStored(KEYS.syncedUid, '') === user.uid) return cloudEntries;
   const missing = missingFrom(cloudEntries, state.entries);
+  writeStored(KEYS.syncedUid, user.uid); // 要先寫，下面的上傳才會進待送清單
   if (missing.length) {
     cloud.addEntries(missing);
     showSettingsMessage(`已把這台裝置上的 ${missing.length} 筆紀錄上傳到雲端`);
   } else {
     showSettingsMessage('同步完成');
   }
-  writeStored(KEYS.syncedUid, user.uid);
   return [...cloudEntries, ...missing];
 }
 
@@ -91,16 +98,27 @@ const cloudHandlers = {
   onUser(newUser) {
     user = newUser;
     awaitingFirstSnapshot = true;
+    status = '同步中…';
     drawSyncPanel();
     if (user) showSettingsMessage('已登入，正在同步…');
   },
 
-  onEntries(cloudEntries, fromCache) {
-    // 剛登入時本機快取是空的，要等伺服器的資料，不然會誤以為雲端沒有紀錄
-    if (awaitingFirstSnapshot && fromCache && !cloudEntries.length) return;
-    const isFirst = awaitingFirstSnapshot;
-    awaitingFirstSnapshot = false;
-    applyEntries(isFirst ? mergeOnFirstSync(cloudEntries) : cloudEntries);
+  onEntries(cloudEntries, fromCache, hasPendingWrites) {
+    if (fromCache) showStatus('離線或連線中');
+    else showStatus(hasPendingWrites ? '上傳中…' : '已同步');
+
+    const isFirst = awaitingFirstSnapshot && !fromCache;
+    const { entries, pending } = reconcile(cloudEntries, { settled: !fromCache && !hasPendingWrites, isFirst });
+
+    // 伺服器回應前，快取可能不完整：以本機紀錄為準
+    const isKnownAccount = readStored(KEYS.syncedUid, '') === user.uid;
+    if (awaitingFirstSnapshot && fromCache && (state.entries.length || !isKnownAccount)) return;
+
+    if (isFirst) {
+      awaitingFirstSnapshot = false;
+      cloud.resend(pending);
+    }
+    applyEntries(isFirst ? mergeOnFirstSync(entries) : entries);
     renderBook();
     drawDayList();
   },
@@ -139,6 +157,7 @@ const cloudHandlers = {
   },
 
   onError(message) {
+    showStatus('同步有問題');
     showSettingsMessage(message);
     showMessage(message);
   }

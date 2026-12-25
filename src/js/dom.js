@@ -1,7 +1,9 @@
 // DOM 小工具。import 時不碰 DOM，呼叫時才查詢。
 export const $ = id => document.getElementById(id);
 
-export const isDesktop = () => matchMedia('(min-width:901px)').matches;
+/** 讀 CSS 變數當版面開關，斷點只寫在 layout.css 一處 */
+export const cssFlag = (name, value) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() === value;
 
 /** 記帳面板的提示文字 */
 export function showMessage(text) {

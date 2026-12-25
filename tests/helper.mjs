@@ -50,7 +50,7 @@ export async function open(t, opt = {}) {
   ctx.errors = [];
   // 不連外網，也不碰真的 Firebase
   await ctx.route(u => !u.href.startsWith(base), r => r.abort());
-  await ctx.route('**/sync.js*', r => opt.sync === 'fake' ? r.fulfill({ contentType: 'text/javascript', body: FAKE }) : r.abort());
+  await ctx.route('**/cloud.js*', r => opt.sync === 'fake' ? r.fulfill({ contentType: 'text/javascript', body: FAKE }) : r.abort());
   await ctx.route('**/version.txt*', r => r.fulfill({ body: '' }));
   await ctx.addInitScript(seedScript, opt.store || {});
   const page = await newTab(ctx, opt.now);

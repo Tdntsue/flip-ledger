@@ -6,7 +6,8 @@ export const KEYS = {
   label: 'flipledger.label',
   owner: 'flipledger.owner',
   categories: 'flipledger.cats',
-  syncedUid: 'flipledger.syncedUid'
+  syncedUid: 'flipledger.syncedUid',
+  outbox: 'flipledger.outbox'
 };
 
 export function readStored(key, fallback) {

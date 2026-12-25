@@ -20,8 +20,29 @@ export const entriesOfDay = (entries, date) => entries
 export const dedupeKey = entry =>
   [entry.date, entry.time || '', entry.category, entry.note || '', +entry.amount, entry.type].join('|');
 
+/**
+ * 逐筆配對的去重器：existing 有幾筆相同的就只抵掉幾筆，
+ * 這樣同一天兩筆一模一樣的帳（例如兩趟公車）都會留下。
+ */
+export function createMatcher(existing) {
+  const counts = new Map();
+  for (const entry of existing) {
+    const key = dedupeKey(entry);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return entry => {
+    const key = dedupeKey(entry);
+    const left = counts.get(key) || 0;
+    if (left) counts.set(key, left - 1);
+    return left > 0;
+  };
+}
+
 /** candidates 之中，existing 還沒有的那些 */
 export function missingFrom(existing, candidates) {
-  const known = new Set(existing.map(dedupeKey));
-  return candidates.filter(entry => !known.has(dedupeKey(entry)));
+  const ids = new Set(existing.map(entry => entry.id));
+  const others = candidates.filter(entry => !ids.has(entry.id));
+  const candidateIds = new Set(candidates.map(entry => entry.id));
+  const isMatched = createMatcher(existing.filter(entry => !candidateIds.has(entry.id)));
+  return others.filter(entry => !isMatched(entry));
 }

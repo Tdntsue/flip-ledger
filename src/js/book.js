@@ -1,9 +1,9 @@
 // 翻書區：建立 PageFlip、翻頁、換月，以及書頁與日期欄位的連動。
 import { addMonths, dayOf, monthOf, pad2, shortDate, THIS_MONTH, TODAY } from './dates.js';
-import { $, isDesktop, selectDate, selectedDate } from './dom.js';
+import { $, cssFlag, selectDate, selectedDate } from './dom.js';
 import { entriesOfMonth } from './entries.js';
 import { summarizeMonth } from './month.js';
-import { dayOfPage, FIRST_DAY_PAGE, pageLabels, pageOfDay, renderPages, wrapUpPage } from './pages.js';
+import { dayOfPage, pageLabels, pageOfDay, renderPages, wrapUpPage } from './pages.js';
 import { showMonth, state } from './state.js';
 
 let flipBook = null;
@@ -42,9 +42,19 @@ export function renderBook({ page, force = false } = {}) {
   book.innerHTML = pages.join('');
   flipBook = createFlipBook(book, Math.min(Math.max(targetPage, 0), pages.length - 1));
 
-  onPageShown(flipBook.getCurrentPageIndex());
+  placeBook(flipBook.getCurrentPageIndex());
+  // 沒指定頁數代表只是內容更新，不要動使用者選好的日期
+  onPageShown(flipBook.getCurrentPageIndex(), { keepDate: page === undefined });
   fitDays();
-  alignPanel();
+}
+
+/** 單雙頁由 CSS 決定（layout.css 的 --desk、--pages）。PageFlip 看 minWidth：區塊寬不到兩倍就用單頁 */
+function layoutSettings() {
+  return {
+    minWidth: cssFlag('--pages', '2') ? 1 : 4000,
+    maxWidth: 4000,
+    disableFlipByClick: cssFlag('--desk', '1')
+  };
 }
 
 function createFlipBook(book, startPage) {
@@ -52,20 +62,45 @@ function createFlipBook(book, startPage) {
     width: 420,
     height: 594,
     size: 'stretch',
-    minWidth: 240,
-    maxWidth: 600,
-    minHeight: 340,
-    maxHeight: 848,
+    minHeight: 1,
+    maxHeight: 4000,
+    ...layoutSettings(),
     startPage,
     showCover: true,
     usePortrait: true,
     maxShadowOpacity: .45,
-    flippingTime: 800,
-    mobileScrollSupport: false,
-    disableFlipByClick: isDesktop()
+    flippingTime: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 800,
+    mobileScrollSupport: false
   });
   flip.loadFromHTML(book.querySelectorAll('.page'));
-  flip.on('flip', event => onPageShown(event.data));
+
+  let shownPage = flip.getCurrentPageIndex();
+  let shownOrientation = flip.getOrientation();
+  const settle = () => {
+    if (flip !== flipBook) return; // 已經被換掉的舊書，遲到的事件不算
+    const page = flip.getCurrentPageIndex();
+    const samePlace = page === shownPage && flip.getOrientation() === shownOrientation;
+    shownPage = page;
+    shownOrientation = flip.getOrientation();
+    placeBook(page);
+    onPageShown(page, { keepDate: samePlace });
+  };
+  flip.on('flip', settle);
+  flip.on('changeOrientation', settle);
+  // 一開始翻就先移動，書才會邊翻邊滑到定位
+  flip.on('changeState', ({ data: phase }) => {
+    if (flip !== flipBook) return;
+    if (phase === 'flipping') {
+      placeBook(flipTarget());
+    } else if (phase === 'user_fold') {
+      queueMicrotask(() => {
+        const target = flipTarget();
+        if (!isOuterCover(target)) placeBook(target);
+      });
+    } else if (phase === 'read') {
+      placeBook(flip.getCurrentPageIndex());
+    }
+  });
   return flip;
 }
 
@@ -80,16 +115,40 @@ function destroyFlipBook() {
 
 /* ---- 版面 ---- */
 
-/** 電腦版：記一筆面板的頂端對齊書本 */
-export function alignPanel() {
-  const panel = $('panel');
-  if (!isDesktop()) {
-    panel.style.marginTop = '';
-    return;
+const isOuterCover = page => page <= 0 || page === labels.length - 1;
+
+/** 雙頁闔上時只剩封面或封底一頁：標在 #wrap 上，由 CSS 移到中間 */
+function placeBook(page) {
+  let side = '';
+  if (page <= 0) side = 'front';
+  else if (isOuterCover(page)) side = 'back';
+  $('wrap').dataset.at = side;
+}
+
+/** 正在翻的這一下會停在哪個跨頁（該跨頁的第一頁） */
+function flipTarget() {
+  const calculation = flipBook.getFlipController().getCalculation();
+  if (!calculation) return flipBook.getCurrentPageIndex();
+  const isForward = calculation.getDirection() === 0;
+  const target = flipBook.getPageCollection().getCurrentSpreadIndex() + (isForward ? 1 : -1);
+  return flipBook.getOrientation() === 'landscape' ? Math.max(0, 2 * target - 1) : target;
+}
+
+/** 書的空間變了（視窗縮放、轉向、字型載入）：重算大小；手機轉向時留在原本那一天 */
+function fitBookToSpace() {
+  if (!flipBook) return;
+  const orientation = flipBook.getOrientation();
+  const date = selectedDate();
+  const page = pageOfDay(dayOf(date));
+  const isShown = spread.includes(date)
+    || (monthOf(date) === state.month && flipBook.getCurrentPageIndex() === page);
+  Object.assign(flipBook.getSettings(), layoutSettings());
+  flipBook.update();
+  if (isShown && orientation !== flipBook.getOrientation()) {
+    selectDate(date);
+    flipBook.turnToPage(page);
+    onPageShown(flipBook.getCurrentPageIndex());
   }
-  panel.style.marginTop = '0px';
-  const offset = $('wrap').getBoundingClientRect().top - panel.getBoundingClientRect().top;
-  panel.style.marginTop = `${Math.max(0, offset)}px`;
 }
 
 const MIN_FONT_SCALE = .45;
@@ -141,7 +200,7 @@ function overflows(inner, rows) {
 
 /* ---- 書頁與日期欄位連動 ---- */
 
-function onPageShown(page) {
+function onPageShown(page, { keepDate = false } = {}) {
   $('pg').textContent = labels[page] ?? '';
 
   const isLandscape = flipBook.getOrientation() === 'landscape';
@@ -152,7 +211,7 @@ function onPageShown(page) {
   spread = dates.length === 2 ? dates : [];
   drawSpreadButtons();
 
-  if (dates.length && !dates.includes(selectedDate())) {
+  if (!keepDate && dates.length && !dates.includes(selectedDate())) {
     selectDate(dates.includes(TODAY) ? TODAY : dates[0]);
   }
   onDateShown();
@@ -198,16 +257,12 @@ export function goToDate(date) {
 function changeMonth(count) {
   showMonth(addMonths(state.month, count));
   selectDate(state.month === THIS_MONTH ? TODAY : `${state.month}-01`);
-  renderBook({ page: FIRST_DAY_PAGE });
+  renderAtDate(selectedDate());
 }
 
 function goToToday() {
   if (state.month !== THIS_MONTH) {
-    showMonth(THIS_MONTH);
     selectDate(TODAY);
-    // 已知問題（重構時照舊保留）：多畫的這一次會在電腦版留下過期的翻頁事件，
-    // 使日期欄位變成 1 號。刪掉下一行即可修正。
-    renderBook({ page: FIRST_DAY_PAGE });
     renderAtDate(TODAY);
     return;
   }
@@ -246,11 +301,9 @@ export function initBook({ onDateShown: listener }) {
     if (event.key === 'ArrowRight') flipBook.flipNext();
     if (event.key === 'ArrowLeft') flipBook.flipPrev();
   });
-  addEventListener('resize', alignPanel);
+  // 視窗沒變、但字型載入後書的空間也會變，所以看 #wrap 本身而不是 resize
+  new ResizeObserver(fitBookToSpace).observe($('wrap'));
 
   // 字型載入後字寬會變，要重新量一次
-  document.fonts.ready.then(() => {
-    fitDays();
-    alignPanel();
-  });
+  document.fonts.ready.then(fitDays);
 }

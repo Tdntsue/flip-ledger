@@ -1,4 +1,4 @@
-// 「記一筆」表單，以及手機的「＋ 記一筆」浮動按鈕。
+// 「記一筆」表單。
 import { clearAmount, initAmountInput } from './amount-input.js';
 import { goToDate, renderAtDate } from './book.js';
 import { evaluate } from './calculator.js';
@@ -42,25 +42,9 @@ function submitEntry() {
   $('note').value = '';
 }
 
-function initFloatingButton() {
-  const button = $('fab');
-  button.onclick = () => {
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('panel').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    setTimeout(() => $('amt').focus({ preventScroll: true }), 450);
-  };
-  // 面板已經在畫面上就不用顯示按鈕
-  const observer = new IntersectionObserver(
-    changes => changes.forEach(change => button.classList.toggle('hide', change.isIntersecting)),
-    { rootMargin: '0px 0px 80px 0px' }
-  );
-  observer.observe($('panel'));
-}
-
 export function initEntryForm() {
   initCategoryPicker();
   initAmountInput();
-  initFloatingButton();
   $('dt').addEventListener('change', () => {
     if (!selectedDate()) return;
     goToDate(selectedDate());

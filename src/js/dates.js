@@ -32,10 +32,13 @@ export function previousDay(date) {
 
 export const isDateString = value => /^\d{4}-\d\d-\d\d$/.test(value);
 
-/** 接受 2026/1/5、2026.1.5 等寫法；看不懂時回傳空字串。 */
+/** 接受 2026/1/5、2026.1.5 等寫法；看不懂或日期不存在時回傳空字串。 */
 export function normalizeDate(value) {
   const match = String(value).trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  return match ? `${match[1]}-${pad2(match[2])}-${pad2(match[3])}` : '';
+  if (!match) return '';
+  const [year, monthNo, day] = match.slice(1).map(Number);
+  const exists = monthNo >= 1 && monthNo <= 12 && day >= 1 && day <= daysInMonth(year, monthNo);
+  return exists ? `${match[1]}-${pad2(monthNo)}-${pad2(day)}` : '';
 }
 
 export function normalizeTime(value) {

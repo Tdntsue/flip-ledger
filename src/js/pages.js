@@ -102,7 +102,7 @@ function cover({ year }, { coverImage, coverTitle, showLabel }) {
 
 function endpaper({ year, monthNo }, { owner }) {
   const name = owner ? `<span class="own">${escapeHtml(owner)}</span>` : '＿＿＿＿';
-  return `<div class="page end" data-density="hard"><div class="in"><span class="lt">${drawing('tree')}</span><div>這本屬於：${name}</div><div style="font-size:.8em;color:#8d897f">${year} · ${monthNo} 月</div></div></div>`;
+  return `<div class="page end" data-density="hard"><div class="in"><span class="lt">${drawing('tree')}</span><div>這本屬於：${name}</div><div class="ym">${year} · ${monthNo} 月</div></div></div>`;
 }
 
 const backCover = () =>
