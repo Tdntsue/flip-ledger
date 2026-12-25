@@ -1,0 +1,132 @@
+/* 標題、月份切換、書本下方的工具列、共用按鈕 */
+h1.app {
+  margin: 0;
+  color: var(--red);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+#loading {
+  margin: 0;
+  font-size: 18px;
+}
+
+.mon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#mon {
+  min-width: 6.5em;
+  font-size: 22px;
+  text-align: center;
+}
+
+.mon button,
+.bar button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--green);
+  font-size: 19px;
+  box-shadow: 0 4px 14px rgba(47, 74, 66, .25);
+}
+
+.mon button {
+  width: 44px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bar button {
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+/* 格紋底色深淺不一，文字墊一層米白才讀得清楚 */
+#pg,
+.hint {
+  border-radius: 16px;
+  background: rgba(251, 248, 242, .72);
+}
+
+#pg {
+  min-width: 96px;
+  padding: 3px 10px;
+  font-size: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  padding: 2px 14px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.bar button.today {
+  background: var(--red);
+  color: var(--cream);
+}
+
+.bar button.set {
+  background: var(--green);
+  color: var(--cream);
+}
+
+@media (hover: hover) {
+  .mon button:hover,
+  .bar button:hover {
+    background: #fff;
+  }
+
+  .bar button.today:hover {
+    background: #8c1c24;
+  }
+
+  .bar button.set:hover {
+    background: #3d5e54;
+  }
+}
+
+/* 文字輸入框（記帳面板、設定共用） */
+#panel input,
+dialog input:not([type="checkbox"], [type="file"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+/* 手機：記一筆按鈕（面板還在畫面外才出現） */
+#fab {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + var(--safe-b));
+  z-index: 50;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--red);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  transform: translateX(-50%);
+}

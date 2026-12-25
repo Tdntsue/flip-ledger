@@ -1,0 +1,375 @@
+/* 版面。三種：
+   1. 電腦（預設）      書在左、面板在右，整頁剛好一個畫面
+   2. 上下兩段          手機、直放的平板、很矮的視窗：翻書區、記一筆各剛好一個螢幕高
+   3. 手機橫放          同 2，但書在左、按鈕在右，書才看得到整頁
+   JS 不另外判斷尺寸，只讀這裡設的 --desk、--pages。 */
+
+/* ---- 1. 電腦 ---- */
+main {
+  padding: 12px calc(20px + var(--safe-r)) calc(12px + var(--safe-b)) calc(20px + var(--safe-l));
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px 24px;
+  max-width: 2100px;
+  height: calc(100svh - 24px - var(--safe-b));
+  min-height: 610px;
+  margin: 0 auto;
+}
+
+.booksec {
+  display: contents;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* 書先取寬度允許的最大高度，放不下才縮；工具列緊跟在書下面 */
+.bookcol {
+  display: flex;
+  grid-row: 2;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  container-type: inline-size;
+}
+
+.stage {
+  flex: 0 1 calc(100cqw / var(--pages) * var(--page-ratio));
+}
+
+.bar,
+.hint {
+  flex: none;
+}
+
+#panel {
+  grid-row: 2;
+  grid-column: 2;
+  min-height: 0;
+}
+
+/* 矮的筆電：表單收緊，紀錄才留得下空間 */
+@media (max-height: 760px) {
+  #panel {
+    padding-block: 10px;
+  }
+
+  #panel label,
+  #panel .lbl {
+    margin-top: 5px;
+  }
+
+  .save {
+    margin-top: 10px;
+  }
+
+  .records {
+    min-height: 100px;
+  }
+}
+
+/* ---- 2. 上下兩段 ---- */
+@media (max-width: 900px), (max-height: 500px), (max-width: 1100px) and (orientation: portrait) {
+  :root {
+    --desk: 0;
+    --pages: 1;
+  }
+
+  main {
+    padding: 0 calc(12px + var(--safe-r)) calc(6px + var(--safe-b)) calc(12px + var(--safe-l));
+  }
+
+  .layout {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .booksec {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 300px;
+    padding: calc(8px + var(--safe-t)) 0 10px;
+  }
+
+  .head {
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  h1.app {
+    font-size: 26px;
+  }
+
+  .bookcol {
+    flex: 1;
+    justify-content: space-evenly;
+    gap: 8px;
+    min-height: 0;
+    padding-top: 8px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  /* 工具列排成整齊的 3 × 2 */
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .bar button {
+    padding: 0 6px;
+  }
+
+  #pg {
+    min-width: 0;
+    padding: 3px 4px;
+  }
+
+  #panel {
+    min-height: calc(100svh - 12px - var(--safe-t) - var(--safe-b));
+    margin-top: 6px;
+    padding: 12px 16px;
+    scroll-margin-top: calc(6px + var(--safe-t));
+  }
+
+  #fab {
+    display: block;
+  }
+
+  #fab.hide {
+    display: none;
+  }
+}
+
+/* 平板直放：畫面高，字和按鈕跟著大一點 */
+@media (min-width: 600px) and (max-width: 1100px) and (min-height: 801px) and (orientation: portrait) {
+  .head {
+    flex-direction: row;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  h1.app {
+    font-size: 32px;
+  }
+
+  .bar {
+    display: flex;
+    max-width: none;
+  }
+
+  .bar button {
+    padding: 0 20px;
+  }
+
+  #pg {
+    min-width: 110px;
+  }
+
+  #panel {
+    padding: 20px 28px;
+  }
+}
+
+/* 矮手機：間距收緊，讓表單加紀錄剛好一個螢幕 */
+@media (max-width: 599px) and (max-height: 700px) {
+  .booksec {
+    padding-top: calc(4px + var(--safe-t));
+    padding-bottom: 6px;
+  }
+
+  h1.app {
+    font-size: 22px;
+  }
+
+  .head {
+    gap: 0;
+  }
+
+  .bar {
+    gap: 6px;
+  }
+
+  #panel {
+    padding: 8px 14px;
+  }
+
+  #panel h2 {
+    margin-bottom: 6px;
+    padding-bottom: 2px;
+    font-size: 24px;
+  }
+
+  #panel label,
+  #panel .lbl {
+    margin: 4px 0 1px;
+  }
+
+  .calc {
+    margin-top: 5px;
+  }
+
+  .save {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
+  #msg {
+    margin-top: 3px;
+  }
+
+  .records {
+    min-height: 110px;
+  }
+}
+
+/* 夠寬的橫向視窗：高度有限，攤開兩頁 */
+@media (min-width: 700px) and (max-width: 900px) and (orientation: landscape), (min-width: 700px) and (max-height: 500px) {
+  :root {
+    --pages: 2;
+  }
+}
+
+/* ---- 3. 手機橫放 ---- */
+@media (max-height: 500px) and (min-width: 560px) {
+  .booksec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 212px;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 10px 16px;
+    padding-bottom: 8px;
+  }
+
+  .bookcol {
+    display: contents;
+  }
+
+  .stage {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    height: calc(100svh - 16px - var(--safe-t));
+  }
+
+  .head,
+  .bar {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+  }
+
+  /* 這裡沒有上緣的淡色漸層，標題墊一層米白 */
+  .head {
+    align-self: end;
+    padding: 4px 4px 6px;
+    border-radius: 24px;
+    background: rgba(251, 248, 242, .72);
+  }
+
+  #mon {
+    min-width: 6em;
+    font-size: 20px;
+  }
+
+  .bar {
+    grid-template-columns: 1fr 1fr;
+    align-self: start;
+  }
+
+  #pg {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .bar .set {
+    grid-column: 1 / -1;
+  }
+
+  /* 左邊填表、右邊看紀錄 */
+  #panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0 20px;
+    padding: 8px 18px;
+  }
+
+  #panel h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+    padding-bottom: 0;
+    font-size: 24px;
+  }
+
+  #f {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 5px 6px;
+  }
+
+  .seg,
+  .calc,
+  .addcat,
+  .pair,
+  .save,
+  #msg {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  #panel label,
+  #panel .lbl {
+    margin: 0;
+  }
+
+  .chips {
+    gap: 5px;
+  }
+
+  .chips button {
+    padding: 0 9px;
+  }
+
+  .pair > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pair label {
+    flex: none;
+  }
+
+  .save {
+    min-height: 44px;
+  }
+
+  #msg:empty {
+    display: none;
+  }
+
+  /* 紀錄再多也不撐高面板 */
+  .records {
+    min-height: 0;
+    border-top: 0;
+    contain: size;
+  }
+}

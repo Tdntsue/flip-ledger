@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>翻書記帳本</title>
 <meta name="description" content="像手帳一樣可以翻頁的記帳本。一天一頁，可以自訂封面、匯入匯出 CSV，資料只存在你自己的瀏覽器。">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=hat">
@@ -12,27 +12,31 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="記帳本">
 <meta name="theme-color" content="#cdb9b0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e4826a'/%3E%3Cpath d='M26 78c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23a3232b'/%3E%3Cpath d='M26 78c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css?v=__V__">
 </head>
 <body>
 <main>
  <div class="layout">
- <div class="bookcol">
- <h1 class="app">翻書記帳本</h1>
- <div class="mon"><button id="pm" aria-label="上個月">‹</button><span id="mon"></span><button id="nm" aria-label="下個月">›</button></div>
- <p id="loading">翻書載入中…</p>
- <div id="wrap"><div id="book"></div></div>
- <div class="bar">
-  <button id="prev" aria-label="上一頁">‹ 上一頁</button>
-  <span id="pg">封面</span>
-  <button id="next" aria-label="下一頁">下一頁 ›</button>
-  <button id="today" class="today">翻到今天</button>
-  <button id="towrap">本月小結</button>
-  <button id="openset" class="set">設定</button>
- </div>
- <p class="hint">拖曳頁角、點頁角或按左右鍵都能翻頁；雙頁時點左頁或右頁，就能在右邊編輯那一天。登入雲端同步可以備份，沒登入的話資料只存在這個瀏覽器。</p>
- </div>
+ <section class="booksec" aria-label="翻書區">
+  <header class="head">
+   <h1 class="app">翻書記帳本</h1>
+   <div class="mon"><button type="button" id="pm" aria-label="上個月">‹</button><span id="mon" aria-live="polite"></span><button type="button" id="nm" aria-label="下個月">›</button></div>
+  </header>
+  <div class="bookcol">
+   <p id="loading">翻書載入中…</p>
+   <div class="stage"><div id="wrap" data-at="front"><div id="book"></div></div></div>
+   <div class="bar">
+    <button type="button" id="prev" aria-label="上一頁">‹ 上一頁</button>
+    <span id="pg" aria-live="polite">封面</span>
+    <button type="button" id="next" aria-label="下一頁">下一頁 ›</button>
+    <button type="button" id="today" class="today">翻到今天</button>
+    <button type="button" id="towrap">本月小結</button>
+    <button type="button" id="openset" class="set">設定</button>
+   </div>
+   <p class="hint">拖曳頁角、點頁角或按左右鍵都能翻頁；雙頁時點左頁或右頁，就能在右邊編輯那一天。登入雲端同步可以備份，沒登入的話資料只存在這個瀏覽器。</p>
+  </div>
+ </section>
  <aside id="panel">
   <h2>記一筆<small id="syncst"></small></h2>
   <form id="f" autocomplete="off">
@@ -43,22 +47,26 @@
    <div class="lbl">分類</div>
    <div id="cats" class="chips"></div>
    <div id="addcat" class="addcat" hidden><input id="newcat" type="text" maxlength="8" placeholder="新分類名稱" aria-label="新分類名稱"><button type="button" id="addok">加入</button><button type="button" id="addno" class="ghost">取消</button></div>
-   <label for="dt">日期</label>
-   <input id="dt" type="date" required>
-   <label for="note">備註</label>
-   <input id="note" type="text" maxlength="40" placeholder="例如：牛肉麵">
+   <div class="pair">
+    <div><label for="dt">日期</label><input id="dt" type="date" required></div>
+    <div><label for="note">備註</label><input id="note" type="text" maxlength="40" placeholder="例如：牛肉麵"></div>
+   </div>
    <button id="save" class="save" type="submit">記下來</button>
    <p id="msg" role="status"></p>
   </form>
-  <h3 id="lh">今天的紀錄</h3>
-  <div id="spread" class="spread" role="group" aria-label="選擇要看的那一頁" hidden></div>
-  <ul id="list"></ul>
+  <section class="records" aria-labelledby="lh">
+   <div class="rec-head">
+    <h3 id="lh">今天的紀錄</h3>
+    <div id="spread" role="group" aria-label="選擇要看的那一頁" hidden></div>
+   </div>
+   <ul id="list"></ul>
+  </section>
  </aside>
  </div>
- <button id="fab" type="button">＋ 記一筆</button>
+ <button id="fab" class="hide" type="button">＋ 記一筆</button>
 </main>
-<dialog id="set">
- <h2>設定</h2>
+<dialog id="set" aria-labelledby="set-h">
+ <h2 id="set-h">設定</h2>
  <h3>雲端同步</h3>
  <div id="syncbox"></div>
  <h3>封面</h3>
@@ -80,8 +88,7 @@
   <button id="exp" class="fb" type="button">匯出 CSV</button>
  </div>
  <p class="n">CSV 第一行要是 <code>date,time,category,note,amount,type</code>，type 填「支出」或「收入」。重複的紀錄會自動略過。</p>
- <p id="smsg" role="status"></p>
- <div class="row" style="justify-content:flex-end;margin-top:8px"><button id="closeset" class="fb" type="button">完成</button></div>
+ <div class="foot"><p id="smsg" role="status"></p><button id="closeset" class="fb" type="button">完成</button></div>
 </dialog>
 <script>
 /* 自動更新：版本不同就換成新版 */

@@ -1,0 +1,145 @@
+/* 書本外框：大小由 .stage 剩下的空間決定，永遠放得下整頁 */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+
+#wrap {
+  flex: none;
+  width: min(100cqw, 100cqh / var(--page-ratio) * var(--pages));
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 24px;
+  transition: transform var(--flip) ease;
+}
+
+/* 雙頁闔上時只剩封面（右）或封底（左），移半頁置中，翻開時滑回來；單頁時位移是 0。
+   移的是整個 #wrap：裁切範圍跟著走，PageFlip 用 getBoundingClientRect 算座標，頁角感應也不會偏。 */
+#wrap[data-at="front"] {
+  transform: translateX(calc(-25% * (var(--pages) - 1)));
+}
+
+#wrap[data-at="back"] {
+  transform: translateX(calc(25% * (var(--pages) - 1)));
+}
+
+/* PageFlip 會寫死最小、最大尺寸，這裡交給 #wrap 決定 */
+#book {
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 auto;
+}
+
+.page {
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  container-type: inline-size;
+}
+
+.in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6% 7% 9%;
+  font-size: 4.1cqw;
+  line-height: 1.5;
+}
+
+/* 封面 */
+.cover {
+  background: #111;
+}
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.label {
+  position: absolute;
+  top: 15.6%;
+  left: 14.9%;
+  display: flex;
+  width: 70.4%;
+  height: 30%;
+  padding: 3.5%;
+  border: .5cqw solid #141414;
+  background: rgba(255, 255, 255, .38);
+  font-size: 4cqw;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.label .fr {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: .3cqw solid #141414;
+  color: #141414;
+  text-align: center;
+}
+
+.label h2 {
+  margin: 0;
+  font-size: 3em;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.label p {
+  margin: .35em 0 0;
+  font-size: 1.15em;
+  letter-spacing: .08em;
+}
+
+/* 扉頁、封底 */
+.end {
+  background: var(--green);
+}
+
+.end .in {
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  color: var(--cream);
+  text-align: center;
+}
+
+.end .lt,
+.end .sl {
+  width: 34%;
+  margin-bottom: .6em;
+}
+
+.end .sl {
+  width: 40%;
+}
+
+.end svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.end .own {
+  padding: 0 .3em;
+  border-bottom: 1px solid currentColor;
+}
+
+.end .ym {
+  color: #c9c6b8;
+  font-size: .85em;
+}
