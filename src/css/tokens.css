@@ -1,0 +1,35 @@
+/* 全站變數 */
+
+:root {
+  color-scheme: light;
+
+  /* 主色 */
+  --red: #a3232b;
+  --green: #2f4a42;
+  --cream: #efe8dc;
+  --paper: #fbf8f2;
+
+  /* 文字；--soft 在米白底上對比約 5.8:1 */
+  --ink: #262626;
+  --soft: #5c564c;
+
+  /* 線條與淡色底 */
+  --rule: #d9d4ca;
+  --line: #cfc4b2;
+  --track: #efebe3;
+  --red-soft: #efcfc8;
+  --green-soft: #d5e0d9;
+  --danger: #c0392b;
+
+  /* 紙張長寬比（高 / 寬），要和 PageFlip 的 594 / 420 一致 */
+  --page-ratio: 1.4143;
+  /* 給 JS 讀的版面狀態（layout.css 會依畫面改）：是否電腦版、一次攤開幾頁 */
+  --desk: 1;
+  --pages: 2;
+  --flip: 0.8s;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}

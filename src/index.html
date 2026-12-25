@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>翻書記帳本</title>
+<meta name="description" content="像手帳一樣可以翻頁的記帳本。一天一頁，可以自訂封面、匯入匯出 CSV，資料存在你自己的裝置，也可以登入雲端同步。">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=hat">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="記帳本">
+<meta name="theme-color" content="#cdb9b0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23a3232b'/%3E%3Cpath d='M26 78c-4-14-2-28 4-38l2-14 12 10c4-1 8-1 12 0l12-10 2 14c6 10 8 24 4 38z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=__V__">
+</head>
+<body>
+<main>
+ <div class="layout">
+ <section class="booksec" aria-label="翻書區">
+  <header class="head">
+   <h1 class="app">翻書記帳本</h1>
+   <div class="mon"><button type="button" id="pm" aria-label="上個月">‹</button><span id="mon" aria-live="polite"></span><button type="button" id="nm" aria-label="下個月">›</button></div>
+  </header>
+  <div class="bookcol">
+   <p id="loading">翻書載入中…</p>
+   <div class="stage"><div id="wrap" data-at="front"><div id="book"></div></div></div>
+   <div class="bar">
+    <button type="button" id="prev" aria-label="上一頁">‹ 上一頁</button>
+    <span id="pg" aria-live="polite">封面</span>
+    <button type="button" id="next" aria-label="下一頁">下一頁 ›</button>
+    <button type="button" id="today" class="today">翻到今天</button>
+    <button type="button" id="towrap">本月小結</button>
+    <button type="button" id="openset" class="set">設定</button>
+   </div>
+   <p class="hint">拖曳頁角、點頁角或按左右鍵都能翻頁；雙頁時點左頁或右頁，就能在右邊編輯那一天。登入雲端同步可以備份，沒登入的話資料只存在這個瀏覽器。</p>
+  </div>
+ </section>
+ <aside id="panel">
+  <h2>記一筆<small id="syncst"></small></h2>
+  <form id="f" autocomplete="off">
+   <div class="seg" role="group" aria-label="收支"><button type="button" data-t="支出" class="on">支出</button><button type="button" data-t="收入">收入</button></div>
+   <label for="amt">金額</label>
+   <div class="amt"><span>NT$</span><input id="amt" type="text" inputmode="decimal" enterkeyhint="done" required placeholder="0" aria-describedby="amtres"><output id="amtres" aria-live="polite"></output></div>
+   <div class="calc" role="group" aria-label="計算機"><button type="button" data-op="+" aria-label="加">+</button><button type="button" data-op="-" aria-label="減">−</button><button type="button" data-op="*" aria-label="乘">×</button><button type="button" data-op="/" aria-label="除">÷</button><button type="button" data-op="bs" aria-label="退格">退格</button><button type="button" data-op="=" aria-label="算出結果">=</button></div>
+   <div class="lbl">分類</div>
+   <div id="cats" class="chips"></div>
+   <div id="addcat" class="addcat" hidden><input id="newcat" type="text" maxlength="8" placeholder="新分類名稱" aria-label="新分類名稱"><button type="button" id="addok">加入</button><button type="button" id="addno" class="ghost">取消</button></div>
+   <div class="pair">
+    <div><label for="dt">日期</label><input id="dt" type="date" required></div>
+    <div><label for="note">備註</label><input id="note" type="text" maxlength="40" placeholder="例如：牛肉麵"></div>
+   </div>
+   <button id="save" class="save" type="submit">記下來</button>
+   <p id="msg" role="status"></p>
+  </form>
+  <section class="records" aria-labelledby="lh">
+   <div class="rec-head">
+    <h3 id="lh">今天的紀錄</h3>
+    <div id="spread" role="group" aria-label="選擇要看的那一頁" hidden></div>
+   </div>
+   <ul id="list"></ul>
+  </section>
+ </aside>
+ </div>
+</main>
+<dialog id="set" aria-labelledby="set-h">
+ <h2 id="set-h">設定</h2>
+ <h3>雲端同步</h3>
+ <div id="syncbox"></div>
+ <h3>封面</h3>
+ <div class="row">
+  <label class="fb pri">換封面圖片<input id="cfile" type="file" accept="image/*"></label>
+  <button id="creset" class="fb" type="button">用預設封面</button>
+ </div>
+ <label class="tg"><input id="clabel" type="checkbox"> 在封面顯示標題框</label>
+ <h3><label for="ctitle">封面標題</label></h3>
+ <input id="ctitle" type="text" maxlength="12">
+ <h3><label for="cowner">這本屬於（扉頁名字）</label></h3>
+ <input id="cowner" type="text" maxlength="12" placeholder="例如：小明">
+ <h3>分類管理</h3>
+ <div id="catmgr"></div>
+ <p class="n">點 × 刪除分類，已記的帳不會被刪。新增分類請在記帳面板按「＋ 新增」。 <button id="catreset" type="button" class="lnk">恢復預設分類</button></p>
+ <h3>匯入／匯出</h3>
+ <div class="row">
+  <label class="fb pri">匯入 CSV<input id="csv" type="file" accept=".csv,text/csv"></label>
+  <button id="exp" class="fb" type="button">匯出 CSV</button>
+ </div>
+ <p class="n">CSV 第一行要是 <code>date,time,category,note,amount,type</code>，type 填「支出」或「收入」。重複的紀錄會自動略過。</p>
+ <div class="foot"><p id="smsg" role="status"></p><button id="closeset" class="fb" type="button">完成</button></div>
+</dialog>
+<script>
+/* 自動更新：版本不同就換成新版 */
+(function(){var V='__V__';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();
+ if(t&&t!==V&&sessionStorage.getItem('fl-upd')!==t){sessionStorage.setItem('fl-upd',t);location.replace(location.pathname+'?v='+t+location.hash)}}).catch(function(){})})();
+</script>
+<script src="pageflip.js?v=__V__"></script>
+<script src="sync.js?v=__V__" async onload="window.__flsync&&window.__flsync()"></script>
+<script src="app.js?v=__V__"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

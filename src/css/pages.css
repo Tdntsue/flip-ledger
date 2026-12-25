@@ -1,0 +1,390 @@
+/* 書裡的內頁：每日、總覽、本月小結。尺寸用 em，跟著頁寬縮放 */
+.pno {
+  position: absolute;
+  bottom: 2.2%;
+  left: 7%;
+  color: var(--soft);
+  font-size: .8em;
+}
+
+/* ---- 每日 ---- */
+.day .grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 31% 1fr;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.clip {
+  position: absolute;
+  top: -1.5%;
+  right: 9%;
+  width: 7%;
+}
+
+/* 雙頁時，目前在面板編輯的那一頁 */
+.page.day.sel .in {
+  box-shadow: inset 0 0 0 3px rgba(47, 74, 66, .35);
+}
+
+/* 左欄：日期、插圖、今日一句 */
+.lc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25em;
+  padding: 1em .6em 1em 0;
+  text-align: center;
+}
+
+.wk {
+  padding: 0 .3em .1em;
+  border-bottom: 1px solid var(--rule);
+  font-size: .8em;
+  letter-spacing: .12em;
+}
+
+.dn {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  font-size: 1.7em;
+  line-height: 1.1;
+}
+
+.today .dn {
+  background: var(--red);
+  color: #fff;
+}
+
+.zh {
+  color: var(--soft);
+  font-size: .9em;
+}
+
+.xd {
+  width: 68%;
+  margin-top: auto;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .18));
+}
+
+.xd svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 8em;
+}
+
+.qt {
+  width: 100%;
+  margin-top: .6em;
+  padding: .55em .45em .65em;
+  border: 1px solid #e2d6c6;
+  border-radius: .6em;
+  background: var(--cream);
+  font-size: .86em;
+  line-height: 1.5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+
+.qt::before {
+  content: "今日一句";
+  display: block;
+  margin-bottom: .25em;
+  padding-bottom: .2em;
+  border-bottom: 1px dashed #d9b7b2;
+  color: var(--red);
+  font-size: .85em;
+  letter-spacing: .1em;
+}
+
+/* 右欄：當天明細 */
+.rc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1em 0 .6em .9em;
+  border-left: 1px solid var(--rule);
+}
+
+.rc h3 {
+  margin: 0 0 .4em;
+  color: var(--soft);
+  font-size: 1.05em;
+  font-weight: 400;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: flex-end;
+  gap: .3em;
+  border-bottom: 1px dashed var(--rule);
+  line-height: 2;
+}
+
+.rows i {
+  flex: 1;
+}
+
+.rows .nm {
+  display: flex;
+  align-items: baseline;
+  padding: .35em 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rows .tg {
+  flex: none;
+  margin-right: .4em;
+  padding: 0 .2em;
+  background: linear-gradient(transparent 40%, #f1c9c4 40%, #f1c9c4 90%, transparent 90%);
+  color: var(--red);
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+.rows .in-c .tg {
+  background: linear-gradient(transparent 40%, #cfe0d6 40%, #cfe0d6 90%, transparent 90%);
+  color: var(--green);
+}
+
+.rows .tx {
+  flex: 1;
+}
+
+.rows .w {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.rows .c {
+  display: inline-block;
+  margin-left: .4em;
+  color: var(--soft);
+  font-size: .8em;
+  white-space: nowrap;
+}
+
+.rows .a {
+  flex: none;
+  padding-bottom: .1em;
+  font-size: 1.05em;
+}
+
+.rows .in-c .a {
+  color: var(--green);
+}
+
+.empty {
+  border-bottom: 1px dashed var(--rule);
+  color: var(--soft);
+  font-size: .95em;
+  line-height: 2;
+}
+
+.blank {
+  flex: 1;
+  background: repeating-linear-gradient(transparent 0 calc(2em - 1px), var(--rule) calc(2em - 1px) 2em);
+}
+
+/* 角落的小插圖；字太多時（dense）收起右下那個 */
+.xs2,
+.xl2 {
+  position: absolute;
+  pointer-events: none;
+}
+
+.xs2 {
+  top: .3em;
+  right: .1em;
+  width: 1.7em;
+  transform: rotate(8deg);
+}
+
+.today .xs2 {
+  right: 3.4em;
+}
+
+.xl2 {
+  right: .3em;
+  bottom: .5em;
+  width: 1.8em;
+}
+
+.dense .xl2 {
+  display: none;
+}
+
+.xs2 svg,
+.xl2 svg,
+.band .hl svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 當天合計 */
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .7em;
+}
+
+.band span {
+  padding: .1em .9em;
+  background: var(--red);
+  color: #fff;
+  letter-spacing: .06em;
+}
+
+.band .hl {
+  width: 1.6em;
+  margin: 0 auto 0 .5em;
+}
+
+.band b {
+  font-size: 1.35em;
+  font-weight: 400;
+}
+
+/* ---- 總覽、本月小結 ---- */
+.sum h2,
+.wrapup h2 {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 400;
+}
+
+.sub {
+  margin-bottom: .6em;
+  padding-bottom: .4em;
+  border-bottom: 1px solid var(--ink);
+  color: var(--soft);
+  font-size: .9em;
+}
+
+.ch {
+  margin: 1em 0 .3em;
+  color: var(--soft);
+  font-size: 1em;
+  font-weight: 400;
+}
+
+.brs {
+  display: flex;
+  flex-direction: column;
+  gap: .05em;
+  font-size: .9em;
+}
+
+.br {
+  display: grid;
+  grid-template-columns: 3em 1fr 3.4em;
+  align-items: center;
+  gap: .5em;
+  padding: .1em 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+/* PageFlip 只放行 target 是 button 的觸控，子元素要讓開才點得到 */
+button.br > * {
+  pointer-events: none;
+}
+
+/* 超過 14 天分兩欄，平均撐滿頁面高度 */
+.brs.two {
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(var(--rows), 1fr);
+  grid-auto-flow: column;
+  column-gap: 1.1em;
+  row-gap: 0;
+  max-height: calc(var(--rows) * 2em);
+}
+
+.brs.two .br {
+  grid-template-columns: 2.1em 1fr 2.6em;
+  gap: .3em;
+  line-height: 1.2;
+}
+
+.br .t {
+  height: .8em;
+  overflow: hidden;
+  border-radius: .4em;
+  background: var(--track);
+}
+
+.br .t i {
+  display: block;
+  height: 100%;
+  border-radius: .4em;
+  background: var(--red);
+}
+
+.br:nth-child(even) .t i {
+  background: var(--green);
+}
+
+.br .v {
+  text-align: right;
+}
+
+.br.nope .v {
+  color: var(--soft);
+}
+
+@media (hover: hover) {
+  button.br:hover {
+    background: var(--cream);
+  }
+}
+
+.kp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6em;
+  margin-top: 1em;
+}
+
+.kp div {
+  padding: .4em .6em;
+  border: 1px solid var(--rule);
+}
+
+.kp small {
+  display: block;
+  color: var(--soft);
+  font-size: .85em;
+}
+
+.kp b {
+  font-size: 1.5em;
+  font-weight: 400;
+}
+
+.kp .hi b {
+  color: var(--red);
+}
+
+.tip {
+  margin: auto 0 0;
+  padding-top: .4em;
+  color: var(--soft);
+  font-size: .9em;
+}

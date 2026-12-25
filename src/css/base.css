@@ -1,0 +1,82 @@
+/* 全站基礎與格紋背景 */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  touch-action: manipulation; /* 防止雙擊放大，仍可雙指縮放 */
+}
+
+html {
+  height: 100%;
+  overflow-x: hidden;
+  background: #cdb9b0 url(bg.webp) center top / cover no-repeat;
+}
+
+/* 設定開著時，後面的頁面不要跟著捲 */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  overflow-x: clip;
+  color: var(--green);
+  font-family: "ChenYuLuoYan", cursive;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 255, 255, .35) 22px 24px, transparent 24px 46px, rgba(163, 35, 43, .75) 46px 110px, transparent 110px 140px, rgba(47, 74, 66, .7) 140px 188px, transparent 188px 230px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 255, 255, .35) 22px 24px, transparent 24px 46px, rgba(163, 35, 43, .6) 46px 110px, transparent 110px 140px, rgba(47, 74, 66, .6) 140px 188px, transparent 188px 230px),
+    #e7dfd0;
+  filter: blur(16px) saturate(.9);
+  opacity: .9;
+}
+
+/* 上緣和瀏覽器狀態列同色，往下淡出 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#cdb9b0 0, #cdb9b0 var(--safe-t), rgba(205, 185, 176, 0) calc(var(--safe-t) + 110px)),
+    rgba(239, 232, 220, .42);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--soft);
+  opacity: .85;
+}
+
+code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
