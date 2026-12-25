@@ -1,0 +1,14 @@
+{
+  "name": "flip-ledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && playwright test",
+    "serve": "python3 -m http.server 8100"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.0"
+  }
+}
