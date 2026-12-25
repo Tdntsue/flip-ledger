@@ -131,13 +131,29 @@ function build(){
   ${big?`<p class="tip">最大一筆：${M}/${+big.date.slice(8)} ${esc(big.note||big.category)}　${money(big.amount)} 元</p>`:''}
   <div class="pno">${last+1}</div></div></div>`;
  const cover=`<div class="page cover" data-density="hard"><img src="${coverImg||DEFAULT_COVER}" alt="封面">${showLabel?`<div class="label"><div class="fr"><h2>${esc(coverTitle)}</h2><p>Notebook · ${Y}</p></div></div>`:''}</div>`;
- const endpaper=`<div class="page end" data-density="hard"><div class="in"><span class="lt">${ART.tree}</span><div>這本屬於：${owner?`<span class="own">${esc(owner)}</span>`:'＿＿＿＿'}</div><div style="font-size:.8em;color:#8d897f">${Y} · ${M} 月</div></div></div>`;
+ const endpaper=`<div class="page end" data-density="hard"><div class="in"><span class="lt">${ART.tree}</span><div>這本屬於：${owner?`<span class="own">${esc(owner)}</span>`:'＿＿＿＿'}</div><div class="ym">${Y} · ${M} 月</div></div></div>`;
  const back=`<div class="page end" data-density="hard"><div class="in"><span class="sl">${ART.reindeer}</span><div style="font-size:.85em">好好記帳，好好生活</div></div></div>`;
  labels=['封面','扉頁',...days.map(d=>`${M}/${d.d} ${d.zh}`),'本月小結',`${M} 月總覽`,'封底'];
  todayIdx=TODAY?1+TODAY:2;dayCount=last;
  $('mon').textContent=`${Y} 年 ${M} 月`;
  return [cover,endpaper,...days.map((d,i)=>dayPage(d,i+1)),wrapup,summary,back];
 }
+
+/* 版面由 CSS 決定（layout.css 的 --desk、--pages）。PageFlip 以 minWidth 判斷：區塊寬 < 2*minWidth 就是單頁 */
+const cssIs=(k,v)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()===v;
+const bookMode=()=>({minWidth:cssIs('--pages','2')?1:4000,maxWidth:4000,disableFlipByClick:cssIs('--desk','1')});
+// 視窗沒變、但字型載入後書的空間會變，所以看 #wrap 本身而不是 resize
+new ResizeObserver(()=>{if(!pf)return;
+ const o=pf.getOrientation(),d=$('dt').value,k=dayIdx(d),shown=spread.includes(d)||(d.startsWith(MONTH)&&pf.getCurrentPageIndex()===k);
+ Object.assign(pf.getSettings(),bookMode());pf.update();
+ // 手機轉向時留在原本那一天
+ if(shown&&o!==pf.getOrientation()){$('dt').value=d;pf.turnToPage(k);syncDate(pf.getCurrentPageIndex())}}).observe(wrap);
+/* 雙頁闔上時只剩封面或封底一頁：標在 #wrap 上，由 CSS 移到中間 */
+const isEnd=i=>i<=0||i===labels.length-1;
+const place=(i=pf.getCurrentPageIndex())=>{wrap.dataset.at=i<=0?'front':i===labels.length-1?'back':''};
+/* 正在翻的這一下會停在哪個跨頁（該跨頁的第一頁） */
+const flipTarget=()=>{const c=pf.getFlipController().getCalculation();if(!c)return pf.getCurrentPageIndex();
+ const s=pf.getPageCollection().getCurrentSpreadIndex()+(c.getDirection()===0?1:-1);return pf.getOrientation()==='landscape'?Math.max(0,2*s-1):s};
 
 let sig='';
 function render(go,force){
@@ -148,17 +164,18 @@ function render(go,force){
  wrap.innerHTML='<div id="book"></div>';
  const book=wrap.firstChild,pages=build();
  book.innerHTML=pages.join('');
- pf=new St.PageFlip(book,{width:420,height:594,size:'stretch',minWidth:240,maxWidth:600,minHeight:340,maxHeight:848,
-  startPage:Math.min(Math.max(cur,0),pages.length-1),showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:800,mobileScrollSupport:false,disableFlipByClick:matchMedia('(min-width:901px)').matches});
+ pf=new St.PageFlip(book,{width:420,height:594,size:'stretch',minHeight:1,maxHeight:4000,...bookMode(),
+  startPage:Math.min(Math.max(cur,0),pages.length-1),showCover:true,usePortrait:true,maxShadowOpacity:.45,flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches?1:800,mobileScrollSupport:false});
  pf.loadFromHTML(book.querySelectorAll('.page'));
- pf.on('flip',e=>{upd(e.data);syncDate(e.data)});upd(pf.getCurrentPageIndex());
- syncDate(pf.getCurrentPageIndex());fitDays();alignPanel();
+ const settle=()=>{const i=pf.getCurrentPageIndex();place();upd(i);syncDate(i)};
+ pf.on('flip',settle);pf.on('changeOrientation',settle);
+ // 一開始翻就先移動，書才會邊翻邊滑到定位
+ pf.on('changeState',e=>{if(e.data==='flipping')place(flipTarget());
+  else if(e.data==='user_fold')queueMicrotask(()=>{const t=flipTarget();if(!isEnd(t))place(t)});
+  else if(e.data==='read')place()});
+ settle();fitDays();
 }
 /* 一天紀錄太多時自動縮小字，避免超出頁面 */
-/* 電腦版：記一筆面板的頂端對齊書本 */
-function alignPanel(){const p=$('panel');if(!p)return;
- if(matchMedia('(min-width:901px)').matches){p.style.marginTop='0px';const d=wrap.getBoundingClientRect().top-p.getBoundingClientRect().top;p.style.marginTop=Math.max(0,d)+'px'}else p.style.marginTop=''}
-addEventListener('resize',()=>alignPanel());
 function fitDays(){
  const pgs=[...wrap.querySelectorAll('.page.day')],ref=[...wrap.querySelectorAll('.page')].find(x=>x.offsetWidth>0);
  if(!ref||!pgs.length)return;const W=ref.offsetWidth,H=ref.offsetHeight;
@@ -324,7 +341,7 @@ fab.onclick=()=>{$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduce
 if('IntersectionObserver' in window){const fio=new IntersectionObserver(es=>es.forEach(e=>fab.classList.toggle('hide',e.isIntersecting)),{rootMargin:'0px 0px 80px 0px'});fio.observe($('panel'))}
 
 drawCats();render(0);
-$('loading').remove();alignPanel();document.fonts&&document.fonts.ready.then(()=>alignPanel());
+$('loading').remove();
 
 /* ---- 雲端同步（Firebase）：手機和電腦登入同一個帳號就會同步 ---- */
 const FB_CONFIG={apiKey:"AIzaSyDsm6HPbc7pd13rjzKISXpnXyXwZ5PwdYM",authDomain:"flip-ledger-44941.firebaseapp.com",projectId:"flip-ledger-44941",storageBucket:"flip-ledger-44941.firebasestorage.app",messagingSenderId:"440003150761",appId:"1:440003150761:web:5953f361e1b6cf99c2bab8"};
