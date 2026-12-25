@@ -13,8 +13,8 @@
 iPhone：Safari 打開網址 → 分享 →「加入主畫面」。Android：Chrome 會提示「安裝」。安裝後全螢幕開啟，沒網路也能用。
 
 ## 資料存在哪裡
-所有紀錄和封面只存在你自己的瀏覽器（localStorage），不會上傳到任何伺服器。
-清除瀏覽器資料或使用無痕模式會讓紀錄消失，請定期在「設定」匯出 CSV 備份。
+- 沒有登入時，所有紀錄、封面和設定只存在你自己的瀏覽器（localStorage），不會上傳。清除瀏覽器資料或使用無痕模式會讓紀錄消失，請定期在「設定」匯出 CSV 備份。
+- 雲端同步可用可不用。在「設定」登入後，紀錄、分類、封面圖片、封面標題和扉頁名字會上傳到這個專案的 Firebase（Google 的雲端服務），並同步到同一個帳號的其他裝置。
 
 ## CSV 格式
 ```
@@ -23,6 +23,38 @@ date,time,category,note,amount,type
 ```
 type 填「支出」或「收入」。匯入時重複的紀錄會自動略過。
 
+## 開發
+網站是純靜態檔案，GitHub Pages 直接從 repo 根目錄提供。原始碼在 `src/`，根目錄的 `index.html`、`app.js`、`app.css`、`cloud.js`、`sw.js`、`version.txt` 是打包產出，不要手改。
+
+```
+npm install
+npm run build     # 打包，版本號由內容雜湊自動產生
+npm run serve     # http://localhost:8100/
+```
+
+改完 `src/` 要重新打包，並把產出檔一起 commit。
+
+| 位置 | 內容 |
+|---|---|
+| `src/index.html`、`src/css/`、`src/js/` | 畫面與程式 |
+| `src/sync.js` | Firebase 登入與同步，打包成 `cloud.js` |
+| `src/sw.js` | 離線快取，檔案清單和雜湊由打包時填入 |
+| `scripts/build.mjs` | 打包 |
+| `scripts/split_font.py` | 切字型，產生 `fonts/` 和 `src/css/fonts.css` |
+
+### 字型
+原始字型 4.8 MB，切成 51 片放在 `fonts/`，瀏覽器只下載畫面上用到的那幾片。第 0 片有英數、標點、注音和 `src/` 裡出現過的字，其餘先常用字、後罕用字。第一次開啟後，service worker 會在背景把其他片補齊（約 4.8 MB，開啟省流量模式時不補），離線時也能顯示罕用字。
+
+介面多了新的字時重跑一次，讓新字併進第 0 片；沒重跑也能正常顯示，只是可能多下載一片。虛擬環境請放在 repo 外面：
+
+```
+python3 -m venv /tmp/fontenv
+/tmp/fontenv/bin/pip install -r scripts/requirements.txt
+/tmp/fontenv/bin/python scripts/split_font.py
+npm run build
+```
+
 ## 授權
-- 字型：辰宇落雁體 ChenYuluoyan 2.0 Thin，SIL Open Font License 1.1（見 `OFL.txt`），原始檔案：https://github.com/Chenyu-otf/chenyuluoyan_thin ，此處僅轉為 WOFF2 格式
+- 字型：`fonts/` 由辰宇落雁體 ChenYuluoyan 2.0 Thin 切片而成，字形沒有修改。原作者劉韋辰、王立宇，SIL Open Font License 1.1（見 `OFL.txt`），原始檔案：https://github.com/Chenyu-otf/chenyuluoyan_thin 。依授權的保留字型名稱規定，切片的內部名稱改為「FlipLedger Hand」；未切的 WOFF2 檔在 `scripts/font-src/`，只供重新切片
+- 常用字順序 `scripts/font-order.txt`：改自 googlefonts/nam-files，Apache License 2.0
 - 翻頁：StPageFlip（page-flip 2.0.7），MIT License（見 `page-flip-LICENSE.txt`）

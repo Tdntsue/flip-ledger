@@ -1,7 +1,7 @@
 {
   "name": "翻書記帳本",
   "short_name": "記帳本",
-  "description": "像手帳一樣可以翻頁的記帳本，資料只存在你自己的裝置。",
+  "description": "像手帳一樣可以翻頁的記帳本，資料存在你自己的裝置，也可以登入雲端同步。",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",

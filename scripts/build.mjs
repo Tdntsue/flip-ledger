@@ -1,27 +1,45 @@
 // 打包：src/ → 根目錄（GitHub Pages 直接從根目錄提供檔案）。
-// 版本號取自輸出內容的雜湊，內容沒變版本就不變，不必手動改。
+// 版本號取自所有輸出檔的內容雜湊，內容沒變版本就不變，不必手動改。
+// 字型切片（fonts/ 與 src/css/fonts.css）另由 scripts/split_font.py 產生。
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.chdir(root);
+const sha = data => createHash('sha256').update(data).digest('hex').slice(0, 16);
 
 const common = { bundle: true, minify: true, charset: 'utf8', target: ['es2020', 'safari15'], legalComments: 'none', logLevel: 'warning' };
+// 輸出叫 cloud.js 而不是 sync.js：v24 以前的 service worker 不看版本參數，同名會拿到它存的舊檔
+const SYNC = 'cloud.js';
+const renameSync = s => s.replaceAll('sync.js', SYNC);
 await Promise.all([
   build({ ...common, entryPoints: ['src/js/main.js'], outfile: 'app.js', format: 'iife' }),
   build({ ...common, entryPoints: ['src/css/app.css'], outfile: 'app.css', external: ['*.woff2', '*.webp'] }),
-  build({ ...common, entryPoints: ['src/sync.js'], outfile: 'sync.js', format: 'iife' })
+  build({ ...common, entryPoints: ['src/sync.js'], outfile: SYNC, format: 'iife' })
 ]);
+await writeFile('app.js', renameSync(await readFile('app.js', 'utf8')));
 
-const html = await readFile('src/index.html', 'utf8');
+const css = await readFile('app.css', 'utf8');
+const fonts = (await readdir('fonts')).filter(f => f.endsWith('.woff2')).sort().map(f => 'fonts/' + f);
+const missing = fonts.filter(f => !css.includes(f));
+if (!fonts.length || missing.length) throw new Error('app.css 沒有引用字型切片（要 @import "./fonts.css"）：' + missing.slice(0, 3));
+for (const f of fonts) if (!sha(await readFile(f)).startsWith(f.split('.')[1])) throw new Error('字型檔名與內容不符，請重跑 split_font.py：' + f);
+
+const html = renameSync(await readFile('src/index.html', 'utf8'));
 const sw = await readFile('src/sw.js', 'utf8');
-const hash = createHash('sha256').update(html).update(sw);
-for (const f of ['app.js', 'app.css', 'sync.js', 'pageflip.js', 'manifest.webmanifest']) hash.update(await readFile(f));
-const v = hash.digest('hex').slice(0, 10);
 
+const CORE = ['index.html', 'app.js', 'app.css', SYNC, 'pageflip.js', 'bg.webp'];
+const EXTRA = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const hashes = async names => Object.fromEntries(await Promise.all(names.map(async f => [f, sha(await readFile(f))])));
+
+const rest = await hashes([...CORE.slice(1), ...EXTRA]);
+const v = sha(JSON.stringify([html, sw, rest, fonts])).slice(0, 10); // 字型檔名含內容雜湊
 await writeFile('index.html', html.replaceAll('__V__', v));
-await writeFile('sw.js', sw.replaceAll('__V__', v));
+await writeFile('sw.js', sw.replaceAll('__V__', v)
+  .replace('__CORE__', JSON.stringify(await hashes(CORE)))
+  .replace('__EXTRA__', JSON.stringify(await hashes(EXTRA)))
+  .replace('__FONTS__', JSON.stringify(fonts)));
 await writeFile('version.txt', v + '\n');
 console.log('built', v);
