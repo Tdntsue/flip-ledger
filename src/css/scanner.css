@@ -1,0 +1,220 @@
+/* 掃發票：視窗做成一張撕下來的發票 */
+.panel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--green);
+}
+
+#openscan {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  min-height: 38px;
+  padding: 0 15px 0 12px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--green);
+  color: var(--cream);
+  font-size: 18px;
+}
+
+/* 看起來矮一點，但手指好按的範圍還是 44px 以上 */
+#openscan::after {
+  content: "";
+  position: absolute;
+  inset: -5px -6px;
+}
+
+#openscan svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  #openscan:hover {
+    background: #3d5e54;
+  }
+}
+
+#scan {
+  --tooth: 14px;
+  --teeth: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+
+  width: min(420px, 92vw);
+  padding: 24px 20px 26px;
+  border-radius: 0;
+  background: var(--paper);
+  -webkit-mask: var(--teeth);
+  mask: var(--teeth);
+}
+
+#scan[open] {
+  animation: receipt .35s ease-out;
+}
+
+@keyframes receipt {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+
+#scan h2 {
+  border-bottom: 1px dashed var(--soft);
+  text-align: center;
+}
+
+.view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-top: 14px;
+  border-radius: 16px;
+  background: var(--green);
+}
+
+.view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frames {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 41%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  color: #fff;
+  transition: background .25s;
+}
+
+.frame svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+}
+
+.frame .tick {
+  stroke-width: 6;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  transition: stroke-dashoffset .3s ease-out;
+}
+
+.frame.ok {
+  background: rgba(47, 74, 66, .72);
+}
+
+.frame.ok .tick {
+  stroke-dashoffset: 0;
+}
+
+.beam {
+  position: absolute;
+  top: 18%;
+  right: 6%;
+  left: 6%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--red);
+  box-shadow: 0 0 10px 2px rgba(163, 35, 43, .55);
+  animation: beam 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes beam {
+  to {
+    top: 82%;
+  }
+}
+
+.done .beam {
+  display: none;
+}
+
+.nocam .view {
+  display: none;
+}
+
+#scanmsg {
+  display: grid;
+  place-items: center;
+  min-height: 3em;
+  margin: 8px 0;
+  font-size: 19px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#scan .row {
+  justify-content: center;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+#scan .fb {
+  flex: 1;
+  max-width: 170px;
+}
+
+/* 帶入後閃一下，看得出哪幾格被填了 */
+#panel input.filled {
+  animation: filled 1.6s ease-out;
+}
+
+@keyframes filled {
+  from {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+}
+
+/* 手機橫放：畫面在左、文字和按鈕在右 */
+@media (max-height: 500px) and (min-width: 560px) {
+  #scan[open] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 0 20px;
+    width: min(660px, 92vw);
+  }
+
+  .view {
+    grid-row: 1 / -1;
+    height: min(300px, calc(100dvh - 90px));
+    margin-top: 0;
+  }
+
+  .nocam h2,
+  .nocam p,
+  .nocam .row {
+    grid-column: 1 / -1;
+  }
+}

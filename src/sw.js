@@ -5,7 +5,7 @@
 const V='__V__',C='flipledger-'+V,FONTS='flipledger-fonts';
 const CORE=__CORE__; // 必要檔案：{檔名: 雜湊}
 const EXTRA=__EXTRA__; // 圖示等，缺了也能用
-const FONT_FILES=__FONTS__; // 第 0 片在最前，常用字在前
+const FONT_FILES=__FONTS__; // 第 0 片在最前，常用字在前；最後一個是掃發票用的 wasm
 const ALL={...CORE,...EXTRA};
 const base=new URL('./',location).href;
 

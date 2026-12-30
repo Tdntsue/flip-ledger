@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const { chromium } = createRequire('/opt/')('playwright');
 export const ROOT = path.resolve(process.env.FL_ROOT || fileURLToPath(new URL('..', import.meta.url)));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 
 let browser, server, base;
 before(async () => {
