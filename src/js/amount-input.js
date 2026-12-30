@@ -8,6 +8,11 @@ export function clearAmount() {
   $('amtres').textContent = '';
 }
 
+export function setAmount(amount) {
+  $('amt').value = String(amount);
+  $('amtres').textContent = '';
+}
+
 /** 欄位裡是算得出來的算式時回傳四捨五入的結果，否則回傳 null */
 function expressionResult() {
   const text = $('amt').value;

@@ -202,9 +202,12 @@ main {
     padding: 8px 14px;
   }
 
-  #panel h2 {
+  .panel-head {
     margin-bottom: 6px;
-    padding-bottom: 2px;
+    padding-bottom: 4px;
+  }
+
+  #panel h2 {
     font-size: 24px;
   }
 
@@ -302,10 +305,13 @@ main {
     padding: 8px 18px;
   }
 
-  #panel h2 {
+  .panel-head {
     grid-column: 1 / -1;
     margin-bottom: 6px;
-    padding-bottom: 0;
+    padding-bottom: 4px;
+  }
+
+  #panel h2 {
     font-size: 24px;
   }
 

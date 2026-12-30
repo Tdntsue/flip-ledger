@@ -12,6 +12,13 @@ let category = '早餐';
 /** 目前選的收支與分類 */
 export const currentChoice = () => ({ type, category });
 
+/** 切換支出或收入 */
+export function selectType(newType) {
+  type = newType;
+  for (const button of document.querySelectorAll('.seg button')) button.classList.toggle('on', button.dataset.t === type);
+  drawCategories();
+}
+
 export function drawCategories() {
   const names = state.categories[type];
   if (!names.includes(category)) category = names[0] || '';
@@ -60,13 +67,9 @@ function onManagerClick(event) {
 }
 
 export function initCategoryPicker() {
-  const typeSwitch = document.querySelector('.seg');
-  typeSwitch.onclick = event => {
+  document.querySelector('.seg').onclick = event => {
     const picked = event.target.closest('[data-t]');
-    if (!picked) return;
-    type = picked.dataset.t;
-    for (const button of typeSwitch.querySelectorAll('button')) button.classList.toggle('on', button === picked);
-    drawCategories();
+    if (picked) selectType(picked.dataset.t);
   };
 
   $('cats').onclick = event => {

@@ -38,7 +38,10 @@
   </div>
  </section>
  <aside id="panel">
-  <h2>記一筆<small id="syncst"></small></h2>
+  <div class="panel-head">
+   <h2>記一筆<small id="syncst"></small></h2>
+   <button type="button" id="openscan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M8 8h3v3H8zM14 8h2v3M8 14h2v2M13 14h3v2h-3z"/></svg>掃發票</button>
+  </div>
   <form id="f" autocomplete="off">
    <div class="seg" role="group" aria-label="收支"><button type="button" data-t="支出" class="on">支出</button><button type="button" data-t="收入">收入</button></div>
    <label for="amt">金額</label>
@@ -64,6 +67,19 @@
  </aside>
  </div>
 </main>
+<dialog id="scan" aria-labelledby="scan-h">
+ <h2 id="scan-h">掃發票</h2>
+ <div class="view">
+  <video id="scanv" playsinline muted></video>
+  <div class="frames"><span id="scanl" class="frame"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 24V14A10 10 0 0 1 14 4H24M76 4H86A10 10 0 0 1 96 14V24M96 76V86A10 10 0 0 1 86 96H76M24 96H14A10 10 0 0 1 4 86V76"/><path class="tick" d="M34 52l12 12 21-26"/></svg></span><span id="scanr" class="frame"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 24V14A10 10 0 0 1 14 4H24M76 4H86A10 10 0 0 1 96 14V24M96 76V86A10 10 0 0 1 86 96H76M24 96H14A10 10 0 0 1 4 86V76"/><path class="tick" d="M34 52l12 12 21-26"/></svg></span></div>
+  <span class="beam"></span>
+ </div>
+ <p id="scanmsg" role="status"></p>
+ <div class="row">
+  <label class="fb pri">選照片<input id="scanfile" type="file" accept="image/*"></label>
+  <button id="closescan" class="fb" type="button">取消</button>
+ </div>
+</dialog>
 <dialog id="set" aria-labelledby="set-h">
  <h2 id="set-h">設定</h2>
  <h3>雲端同步</h3>
