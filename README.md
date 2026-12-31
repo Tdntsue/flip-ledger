@@ -35,6 +35,8 @@ npm run serve     # http://localhost:8100/
 
 改完 `src/` 要重新打包，並把產出檔一起 commit。
 
+合併到 `main` 後，GitHub Pages 會自動部署（repo 的 Actions 分頁看得到進度）。網站上的 `version.txt` 和 repo 裡的相同，就代表新版已上線。
+
 | 位置 | 內容 |
 |---|---|
 | `src/index.html`、`src/css/`、`src/js/` | 畫面與程式 |
